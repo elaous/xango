@@ -1,0 +1,18 @@
+package main
+
+import "github.com/elaous/xango"
+
+type HelloProps struct {
+	Name    string
+	OnName  xango.EventHandler
+	OnGreet xango.EventHandler
+}
+
+func Hello(props HelloProps) xango.Node {
+	return <div class="card">
+		<h1>Hello, {props.Name}!</h1>
+		<p class="muted">One xango tree, three renderers.</p>
+		<input id="name" type="text" value={props.Name} onInput={props.OnName}/>
+		<button id="greet" class="primary" onClick={props.OnGreet}>Greet</button>
+	</div>
+}
