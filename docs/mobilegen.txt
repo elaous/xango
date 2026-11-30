@@ -1,0 +1,47 @@
+package mobilegen // import "github.com/elaous/xango/mobilegen"
+
+Package mobilegen walks a xango.Node tree and emits equivalent native UI source:
+Jetpack Compose (Kotlin) and SwiftUI (Swift).
+
+Generated code is a snapshot of the tree. Interactive elements call a dispatch
+function with (id, event, value); the host app routes it back to the component
+logic. Interactive elements MUST carry an id attribute or a Key.
+
+TYPES
+
+type Binding struct {
+	ID    string
+	Event string
+}
+
+type Options struct {
+	// Name is the generated Composable function or SwiftUI View.
+	Name string
+	// Package is the Kotlin package; ignored for Swift.
+	Package string
+	// Styles maps a class name to its native style; classes apply in order.
+	Styles map[string]Style
+}
+
+type Result struct {
+	Source   string
+	Bindings []Binding
+	// Warnings lists classes with no entry in Options.Styles.
+	Warnings []string
+}
+
+func Kotlin(n xango.Node, o Options) (Result, error)
+    Kotlin emits a Jetpack Compose function for the tree.
+
+func Swift(n xango.Node, o Options) (Result, error)
+    Swift emits a SwiftUI View for the tree.
+
+type Style struct {
+	Padding    int
+	Radius     int
+	FontSize   int
+	Bold       bool
+	Background string
+	Color      string
+}
+

@@ -18,6 +18,7 @@ generate-check:
 .PHONY: docs
 docs:
 	go doc -all . > docs/xango.txt
+	go doc -all ./mobilegen > docs/mobilegen.txt
 	GOOS=js GOARCH=wasm go doc -all ./domrt > docs/domrt.txt
 	GOOS=js GOARCH=wasm go doc -all ./domrt/browser > docs/domrt-browser.txt
 	GOOS=js GOARCH=wasm go doc -all ./domrt/html > docs/domrt-html.txt

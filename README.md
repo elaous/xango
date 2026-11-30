@@ -32,6 +32,7 @@ Packages in this module:
 | --- | --- |
 | `github.com/elaous/xango` | the runtime: `Node`, `Render`, `Document` |
 | `github.com/elaous/xango/domrt` and `domrt/...` | the browser renderer (`GOOS=js GOARCH=wasm`) |
+| `github.com/elaous/xango/mobilegen` | prototype: walks a `Node` tree and emits Jetpack Compose (Kotlin) and SwiftUI (Swift) source |
 | `github.com/elaous/xango/cmd/xgc` | the compiler command |
 | `github.com/elaous/xango/gio` | the Gio renderer; its own Go module (`gio/go.mod`) |
 

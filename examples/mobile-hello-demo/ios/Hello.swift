@@ -1,0 +1,27 @@
+import SwiftUI
+
+struct Hello: View {
+    var dispatch: (_ id: String, _ event: String, _ value: String) -> Void = { _, _, _ in }
+    @State private var s_name = "xango"
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("Hello, xango!")
+                .font(.largeTitle)
+            Text("One xango tree, three renderers.")
+                .font(.system(size: 14))
+                .foregroundColor(Color(red: 0.420, green: 0.447, blue: 0.502))
+            TextField("", text: $s_name)
+                .onChange(of: s_name) { dispatch("name", "input", $0) }
+            Button("Greet") { dispatch("greet", "click", "") }
+                .bold()
+                .foregroundColor(Color(red: 1.000, green: 1.000, blue: 1.000))
+                .padding(8)
+                .background(Color(red: 0.102, green: 0.337, blue: 0.859))
+                .cornerRadius(8)
+        }
+        .padding(16)
+        .background(Color(red: 0.953, green: 0.957, blue: 0.965))
+        .cornerRadius(12)
+    }
+}
