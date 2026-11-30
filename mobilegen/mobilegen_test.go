@@ -280,7 +280,7 @@ func TestSwiftStyleModifiersKeepOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	pad, bg, radius := strings.Index(res.Source, ".padding(16)"), strings.Index(res.Source, ".background(Color(red: 0.953"), strings.Index(res.Source, ".cornerRadius(12)")
-	if pad < 0 || !(pad < bg && bg < radius) {
+	if pad < 0 || pad >= bg || bg >= radius {
 		t.Fatalf("modifier order wrong (%d %d %d):\n%s", pad, bg, radius, res.Source)
 	}
 	if !strings.Contains(res.Source, ".bold()") || !strings.Contains(res.Source, ".foregroundColor(Color(red: 1.000, green: 1.000, blue: 1.000))") {
