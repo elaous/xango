@@ -11,7 +11,7 @@ func TestCommittedOutputMatchesGenerator(t *testing.T) {
 	if err := generate(dir); err != nil {
 		t.Fatal(err)
 	}
-	for _, rel := range []string{"android/Hello.kt", "ios/Hello.swift"} {
+	for _, rel := range []string{"android/app/src/main/java/br/example/hello/Hello.kt", "ios/Sources/HelloUI/Hello.swift"} {
 		got, err := os.ReadFile(filepath.Join(dir, rel))
 		if err != nil {
 			t.Fatal(err)
