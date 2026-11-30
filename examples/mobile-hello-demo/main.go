@@ -34,8 +34,8 @@ func generate(dir string) error {
 		fmt.Fprintln(os.Stderr, "no native style for class", w)
 	}
 	files := map[string]string{
-		filepath.Join(dir, "android", "Hello.kt"): kt.Source,
-		filepath.Join(dir, "ios", "Hello.swift"):  sw.Source,
+		filepath.Join(dir, "android", "app", "src", "main", "java", "br", "example", "hello", "Hello.kt"): kt.Source,
+		filepath.Join(dir, "ios", "Sources", "HelloUI", "Hello.swift"):                                    sw.Source,
 	}
 	for path, src := range files {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

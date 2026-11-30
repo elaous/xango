@@ -72,6 +72,19 @@ modules:
 		esac); \
 	done
 
+.PHONY: mobile-setup-android mobile-build-android mobile-setup-ios mobile-build-ios
+mobile-setup-android:
+	$(MAKE) -C examples/mobile-hello-demo setup-android
+
+mobile-build-android:
+	$(MAKE) -C examples/mobile-hello-demo build-android
+
+mobile-setup-ios:
+	$(MAKE) -C examples/mobile-hello-demo setup-ios
+
+mobile-build-ios:
+	$(MAKE) -C examples/mobile-hello-demo build-ios
+
 .PHONY: lint
 lint:
 	golangci-lint run ./...
