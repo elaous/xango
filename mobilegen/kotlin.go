@@ -62,26 +62,10 @@ type ktWriter struct {
 	state []string
 }
 
-func ktString(s string) string {
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, `$`, `\$`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
-	return `"` + r.Replace(s) + `"`
-}
+func ktString(s string) string { return escapeLiteral(s, false) }
 
 func ktColor(hex string) string {
 	return "Color(0xFF" + strings.ToUpper(hex[1:]) + ")"
-}
-
-func ktIdent(id string) string {
-	var sb strings.Builder
-	sb.WriteString("s_")
-	for _, r := range id {
-		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
-			sb.WriteRune(r)
-		} else {
-			sb.WriteByte('_')
-		}
-	}
-	return sb.String()
 }
 
 func ktModifier(s Style) string {
@@ -135,7 +119,11 @@ func (k *ktWriter) view(v *view, depth int) {
 		}
 		k.line(depth, "Text(%s)", strings.Join(args, ", "))
 	case kButton:
-		args := []string{fmt.Sprintf("onClick = { dispatch(%s, \"click\", \"\") }", ktString(v.id))}
+		onClick := "{}"
+		if len(v.events) > 0 {
+			onClick = fmt.Sprintf("{ dispatch(%s, \"click\", \"\") }", ktString(v.id))
+		}
+		args := []string{"onClick = " + onClick}
 		if v.style.Background != "" || v.style.Color != "" {
 			colors := []string{}
 			if v.style.Background != "" {
@@ -160,12 +148,20 @@ func (k *ktWriter) view(v *view, depth int) {
 		k.line(depth+1, "Text(%s)", strings.Join(label, ", "))
 		k.line(depth, "}")
 	case kTextField:
-		name := ktIdent(v.id)
+		name := v.state
 		k.state = append(k.state, fmt.Sprintf("var %s by remember { mutableStateOf(%s) }", name, ktString(v.text)))
-		k.line(depth, "TextField(value = %s, onValueChange = { %s = it; dispatch(%s, \"input\", it) }, modifier = %s)", name, name, ktString(v.id), mod)
+		k.line(depth, "TextField(value = %s, onValueChange = { %s = it%s }, modifier = %s)", name, name, ktDispatches(v, "it"), mod)
 	case kCheckbox:
-		name := ktIdent(v.id)
+		name := v.state
 		k.state = append(k.state, fmt.Sprintf("var %s by remember { mutableStateOf(%t) }", name, v.checked))
-		k.line(depth, "Checkbox(checked = %s, onCheckedChange = { %s = it; dispatch(%s, \"change\", it.toString()) }, modifier = %s)", name, name, ktString(v.id), mod)
+		k.line(depth, "Checkbox(checked = %s, onCheckedChange = { %s = it%s }, modifier = %s)", name, name, ktDispatches(v, "it.toString()"), mod)
 	}
+}
+
+func ktDispatches(v *view, value string) string {
+	var sb strings.Builder
+	for _, e := range v.events {
+		fmt.Fprintf(&sb, "; dispatch(%s, %s, %s)", ktString(v.id), ktString(e), value)
+	}
+	return sb.String()
 }

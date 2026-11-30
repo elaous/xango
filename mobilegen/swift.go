@@ -38,10 +38,7 @@ type swWriter struct {
 	state []string
 }
 
-func swString(s string) string {
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
-	return `"` + r.Replace(s) + `"`
-}
+func swString(s string) string { return escapeLiteral(s, true) }
 
 func swColor(hex string) string {
 	return fmt.Sprintf("Color(red: %s, green: %s, blue: %s)", swByte(hex[1:3]), swByte(hex[3:5]), swByte(hex[5:7]))
@@ -100,7 +97,11 @@ func (w *swWriter) view(v *view, depth int) {
 		}
 		w.modifiers(depth+1, v.style)
 	case kButton:
-		w.line(depth, "Button(%s) { dispatch(%s, \"click\", \"\") }", swString(v.text), swString(v.id))
+		action := " { }"
+		if len(v.events) > 0 {
+			action = fmt.Sprintf(" { dispatch(%s, \"click\", \"\") }", swString(v.id))
+		}
+		w.line(depth, "Button(%s)%s", swString(v.text), action)
 		if v.style.Bold {
 			w.line(depth+1, ".bold()")
 		}
@@ -109,16 +110,28 @@ func (w *swWriter) view(v *view, depth int) {
 		}
 		w.modifiers(depth+1, v.style)
 	case kTextField:
-		name := ktIdent(v.id)
+		name := v.state
 		w.state = append(w.state, fmt.Sprintf("@State private var %s = %s", name, swString(v.text)))
 		w.line(depth, "TextField(\"\", text: $%s)", name)
-		w.line(depth+1, ".onChange(of: %s) { dispatch(%s, \"input\", $0) }", name, swString(v.id))
+		w.onChange(depth+1, v, name, "new")
 		w.modifiers(depth+1, v.style)
 	case kCheckbox:
-		name := ktIdent(v.id)
+		name := v.state
 		w.state = append(w.state, fmt.Sprintf("@State private var %s = %t", name, v.checked))
 		w.line(depth, "Toggle(\"\", isOn: $%s)", name)
-		w.line(depth+1, ".onChange(of: %s) { dispatch(%s, \"change\", String($0)) }", name, swString(v.id))
+		w.line(depth+1, ".labelsHidden()")
+		w.onChange(depth+1, v, name, "String(new)")
 		w.modifiers(depth+1, v.style)
 	}
+}
+
+func (w *swWriter) onChange(depth int, v *view, name, value string) {
+	if len(v.events) == 0 {
+		return
+	}
+	var calls []string
+	for _, e := range v.events {
+		calls = append(calls, fmt.Sprintf("dispatch(%s, %s, %s)", swString(v.id), swString(e), value))
+	}
+	w.line(depth, ".onChange(of: %s) { _, new in %s }", name, strings.Join(calls, "; "))
 }

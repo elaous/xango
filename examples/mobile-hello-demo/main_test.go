@@ -21,7 +21,7 @@ func TestCommittedOutputMatchesGenerator(t *testing.T) {
 			t.Fatalf("committed %s missing (run make generate): %v", rel, err)
 		}
 		if string(got) != string(want) {
-			t.Errorf("%s is stale; run `go run . .` in examples/mobile-hello-demo", rel)
+			t.Errorf("%s is stale; run `make generate` in examples/mobile-hello-demo", rel)
 		}
 	}
 }

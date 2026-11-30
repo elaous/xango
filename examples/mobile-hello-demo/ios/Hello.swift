@@ -2,7 +2,7 @@ import SwiftUI
 
 struct Hello: View {
     var dispatch: (_ id: String, _ event: String, _ value: String) -> Void = { _, _, _ in }
-    @State private var s_name = "xango"
+    @State private var field0 = "xango"
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -11,8 +11,8 @@ struct Hello: View {
             Text("One xango tree, three renderers.")
                 .font(.system(size: 14))
                 .foregroundColor(Color(red: 0.420, green: 0.447, blue: 0.502))
-            TextField("", text: $s_name)
-                .onChange(of: s_name) { dispatch("name", "input", $0) }
+            TextField("", text: $field0)
+                .onChange(of: field0) { _, new in dispatch("name", "input", new) }
             Button("Greet") { dispatch("greet", "click", "") }
                 .bold()
                 .foregroundColor(Color(red: 1.000, green: 1.000, blue: 1.000))

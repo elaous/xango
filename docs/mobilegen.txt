@@ -3,9 +3,16 @@ package mobilegen // import "github.com/elaous/xango/mobilegen"
 Package mobilegen walks a xango.Node tree and emits equivalent native UI source:
 Jetpack Compose (Kotlin) and SwiftUI (Swift).
 
-Generated code is a snapshot of the tree. Interactive elements call a dispatch
-function with (id, event, value); the host app routes it back to the component
-logic. Interactive elements MUST carry an id attribute or a Key.
+Generated code is a snapshot of the tree: field and checkbox state starts
+from the value and checked attributes and later tree updates are not applied.
+Elements with an event handler call a dispatch function with (id, event, value);
+the host app routes it back to the component logic. Such elements MUST carry a
+Key or an id attribute; Key wins, as in the gio renderer.
+
+Supported: div, section, main, header, footer, nav, ul, ol, li, form, span, p,
+label, a, h1 to h6, button, input (text, checkbox). Other tags, raw content and
+host nodes are errors. Color, FontSize and Bold apply to text and buttons only.
+The Swift output needs iOS 17 or later.
 
 TYPES
 
