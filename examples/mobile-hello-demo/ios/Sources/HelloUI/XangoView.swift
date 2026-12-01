@@ -78,7 +78,7 @@ public struct XangoView: View {
             return styled(button, node.style)
         case "textfield":
             let binding = Binding(get: { model.fieldValue(node) }, set: { model.edit(node, $0) })
-            return styled(AnyView(TextField("", text: binding)), node.style)
+            return styled(AnyView(TextField("", text: binding).disabled(node.id == nil)), node.style)
         case "checkbox":
             let binding = Binding(get: { node.checked ?? false }, set: { model.toggle(node, $0) })
             return styled(AnyView(Toggle("", isOn: binding).labelsHidden()), node.style)

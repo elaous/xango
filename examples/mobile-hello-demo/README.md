@@ -31,6 +31,9 @@ Google's published manifest, then installs the platform, build tools and NDK. iO
 - **Android.** `Bridges.create()` loads `GoBridgeFactory` by reflection. The class lives in `android/app/src/go/java` and
   is compiled only when `android/app/libs/hello.aar` exists, so run `make bind-android` first to use Go. Without the
   library the app runs `SampleBridge`, a Kotlin copy of the demo, which is what a plain `make build-android` builds.
+  `build-android` says which one it is using and warns when `hello.aar` is older than the Go sources; it does not rebuild
+  the library. The library covers arm64 and x86_64 only: other CPUs fall back to `SampleBridge`. The model lives in a
+  `ViewModel`, so rotating the phone keeps the Go session and its state.
 - **iOS.** `HelloUI` has the interpreter and a `SampleBridge`; it does not link the Go framework. To use Go, add
   `ios/Hellomobile.xcframework` to your app target and pass this bridge to `XangoModel`:
 
@@ -50,25 +53,25 @@ Google's published manifest, then installs the platform, build tools and NDK. iO
       func tree() -> String { app.tree() }
 
       func dispatch(rev: Int, id: String, event: String, value: String) throws -> String {
-          var error: NSError?
-          let tree = app.dispatch(rev, id_: id, event: event, value: value, error: &error)
-          if let error { throw error }
-          return tree
+          try app.dispatch(rev, id_: id, event: event, value: value)
       }
   }
 
-  // XangoView(model: XangoModel(bridge: try GoBridge()))
+  // Keep the model alive across view updates:
+  // @StateObject private var model = XangoModel(bridge: try! GoBridge())
+  // ... XangoView(model: model)
   ```
 
 ## Text fields
 
+A text field needs an id, which `mobilegen` only assigns to fields with a handler; a field without one is read-only.
 A field shows what the user typed. Each edit is sent to Go in order, off the main thread, and Go's value replaces the
 field only when every edit to that field has been answered. Fast typing is therefore never overwritten by a slower reply,
 and Go can still normalise or reject input once the user pauses. A normalised value moves the cursor to the end.
 
 ## Status
 
-The Go side (component, `mobilert` session, `hellomobile` app, `gobind` output) is tested here. The Kotlin and Swift
+The Go side (component, `mobilert` session, `hellomobile` app) is tested here, and the `gobind` output was generated and inspected by hand, not by an automated test. The Kotlin and Swift
 interpreters, the Gradle project and the Swift package have not been compiled by Kotlin or Swift tooling, and nothing has
 run on a device. The first `make build-android` and `make build-ios` are the real test. The Swift output needs iOS 17 or
 later.

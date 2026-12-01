@@ -16,6 +16,7 @@ private class Outgoing(val id: String, val event: String, val value: String, val
  * Holds the tree Go last sent. Events go to Go one at a time, in order, off the main thread.
  * A text field shows what the user typed; Go's value replaces it only when every edit
  * the user made to that field has been answered, so fast typing is never overwritten.
+ * Fields without an id have no handler and are read-only.
  */
 class XangoModel(private val bridge: Bridge, scope: CoroutineScope) {
     var tree by mutableStateOf(parseTree(bridge.tree()))
@@ -37,13 +38,19 @@ class XangoModel(private val bridge: Bridge, scope: CoroutineScope) {
         }
     }
 
-    fun fieldValue(node: XangoNode): String = fields[node.id] ?: node.value ?: ""
+    fun fieldValue(node: XangoNode): String =
+        if (node.id.isEmpty()) node.value ?: "" else fields[node.id] ?: node.value ?: ""
+
+    fun close() {
+        queue.close()
+    }
 
     fun click(node: XangoNode) {
         if ("click" in node.events) queue.trySend(Outgoing(node.id, "click", "", edit = false))
     }
 
     fun edit(node: XangoNode, value: String) {
+        if (node.id.isEmpty()) return
         fields[node.id] = value
         val event = node.events.firstOrNull { it == "input" || it == "change" } ?: return
         pending[node.id] = (pending[node.id] ?: 0) + 1
@@ -55,18 +62,12 @@ class XangoModel(private val bridge: Bridge, scope: CoroutineScope) {
     }
 
     private suspend fun process(out: Outgoing) {
-        val result = runCatching { bridge.dispatch(rev, out.id, out.event, out.value) }
+        val result = runCatching { parseTree(bridge.dispatch(rev, out.id, out.event, out.value)) }
+        val next = result.getOrNull() ?: runCatching { parseTree(bridge.tree()) }.getOrNull()
         withContext(Dispatchers.Main) {
             if (out.edit) pending[out.id] = (pending[out.id] ?: 1) - 1
-            result
-                .onSuccess {
-                    error = null
-                    apply(parseTree(it))
-                }
-                .onFailure {
-                    error = it.message
-                    apply(parseTree(bridge.tree()))
-                }
+            error = result.exceptionOrNull()?.message
+            if (next != null) apply(next)
         }
     }
 

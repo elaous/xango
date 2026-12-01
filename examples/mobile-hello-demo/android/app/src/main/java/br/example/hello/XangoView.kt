@@ -75,7 +75,7 @@ private fun Render(node: XangoNode, model: XangoModel) {
                 containerColor = style.background?.let { hex(it) } ?: MaterialTheme.colorScheme.primary,
                 contentColor = style.color?.let { hex(it) } ?: MaterialTheme.colorScheme.onPrimary,
             ),
-            shape = RoundedCornerShape(style.radius.dp),
+            shape = if (style.radius > 0) RoundedCornerShape(style.radius.dp) else ButtonDefaults.shape,
             contentPadding = if (style.padding > 0) PaddingValues(style.padding.dp) else ButtonDefaults.ContentPadding,
         ) {
             Text(text = node.text, fontWeight = if (style.bold) FontWeight.Bold else null)
@@ -83,6 +83,7 @@ private fun Render(node: XangoNode, model: XangoModel) {
         "textfield" -> TextField(
             value = model.fieldValue(node),
             onValueChange = { model.edit(node, it) },
+            readOnly = node.id.isEmpty(),
             modifier = style.modifier(),
         )
         "checkbox" -> Checkbox(

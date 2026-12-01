@@ -47,7 +47,7 @@ test: generate
 
 .PHONY: check-jdk
 check-jdk:
-	@command -v java >/dev/null 2>&1 || { echo "a JDK 17 or newer is required"; exit 1; }
+	@command -v java >/dev/null 2>&1 && command -v javac >/dev/null 2>&1 || { echo "a JDK 17 or newer (with javac) is required"; exit 1; }
 	@major=$$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1); \
 		[ "$${major:-0}" -ge 17 ] || { echo "a JDK 17 or newer is required (found $${major:-none})"; exit 1; }
 
@@ -84,6 +84,13 @@ build-android: check-jdk generate
 	@command -v $(GRADLE) >/dev/null 2>&1 || { echo "gradle 8.7 or newer (below 9) is required; set GRADLE=path"; exit 1; }
 	@set -- $$($(GRADLE) --version 2>/dev/null | sed -n 's/^Gradle \([0-9]*\)\.\([0-9]*\).*/\1 \2/p'); \
 		{ [ "$${1:-0}" -eq 8 ] && [ "$${2:-0}" -ge 7 ]; } || { echo "gradle 8.7 or newer (below 9) is required (found $${1:-none}.$${2:-})"; exit 1; }
+	@if [ -f android/app/libs/hello.aar ]; then \
+		if [ -n "$$(find hellomobile ../../mobilert ../../mobilegen -name '*.go' -newer android/app/libs/hello.aar | head -n 1)" ]; then \
+			echo "warning: hello.aar is older than the Go sources; run make bind-android"; \
+		fi; \
+	else \
+		echo "note: no hello.aar, so the app runs SampleBridge; run make bind-android to use the Go app"; \
+	fi
 	$(GRADLE) -p android --no-daemon :app:assembleDebug
 
 .PHONY: bind-android

@@ -1,0 +1,1 @@
+-keep class br.example.hello.GoBridgeFactory { <init>(); }
