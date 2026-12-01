@@ -6,22 +6,17 @@ import (
 	"path/filepath"
 
 	"github.com/elaous/xango"
+	"github.com/elaous/xango/examples/mobile-hello-demo/hellomobile"
 	"github.com/elaous/xango/mobilegen"
 )
 
-var styles = map[string]mobilegen.Style{
-	"card":    {Padding: 16, Radius: 12, Background: "#F3F4F6"},
-	"muted":   {Color: "#6B7280", FontSize: 14},
-	"primary": {Padding: 8, Radius: 8, Background: "#1A56DB", Color: "#FFFFFF", Bold: true},
-}
-
 func tree() xango.Node {
 	noop := func(xango.Event) {}
-	return Hello(HelloProps{Name: "xango", OnName: noop, OnGreet: noop})
+	return hellomobile.Hello(hellomobile.HelloProps{Name: "xango", Greetings: 0, OnName: noop, OnGreet: noop})
 }
 
 func generate(dir string) error {
-	opts := mobilegen.Options{Name: "Hello", Package: "br.example.hello", Styles: styles}
+	opts := mobilegen.Options{Name: "Hello", Package: "br.example.hello", Styles: hellomobile.Styles}
 	kt, err := mobilegen.Kotlin(tree(), opts)
 	if err != nil {
 		return err

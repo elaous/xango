@@ -29,7 +29,7 @@ fun Hello(dispatch: (id: String, event: String, value: String) -> Unit = { _, _,
     var field0 by remember { mutableStateOf("xango") }
     Column(modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFFF3F4F6)).padding(16.dp)) {
         Text(text = "Hello, xango!", modifier = Modifier, style = MaterialTheme.typography.headlineLarge)
-        Text(text = "One xango tree, three renderers.", modifier = Modifier, color = Color(0xFF6B7280), fontSize = 14.sp)
+        Text(text = "Greeted 0 times.", modifier = Modifier, color = Color(0xFF6B7280), fontSize = 14.sp)
         TextField(value = field0, onValueChange = { field0 = it; dispatch("name", "input", it) }, modifier = Modifier)
         Button(onClick = { dispatch("greet", "click", "") }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1A56DB), contentColor = Color(0xFFFFFFFF)), shape = RoundedCornerShape(8.dp), contentPadding = PaddingValues(8.dp)) {
             Text(text = "Greet", fontWeight = FontWeight.Bold)

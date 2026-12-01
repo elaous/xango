@@ -21,12 +21,30 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    sourceSets {
+        if (file("libs/hello.aar").exists()) {
+            getByName("main").java.srcDir("src/go/java")
+        }
     }
 }
 
 dependencies {
+    if (file("libs/hello.aar").exists()) {
+        implementation(files("libs/hello.aar"))
+    }
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.6")
     implementation(platform("androidx.compose:compose-bom:2024.09.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
