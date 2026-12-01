@@ -8,7 +8,7 @@ struct Hello: View {
         VStack(alignment: .leading) {
             Text("Hello, xango!")
                 .font(.largeTitle)
-            Text("One xango tree, three renderers.")
+            Text("Greeted 0 times.")
                 .font(.system(size: 14))
                 .foregroundColor(Color(red: 0.420, green: 0.447, blue: 0.502))
             TextField("", text: $field0)

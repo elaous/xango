@@ -2,8 +2,10 @@
 #
 #   make generate        regenerate hello.xg.go and the Kotlin and Swift sources
 #   make setup-android   install the Android SDK (needs ANDROID_ACCEPT_LICENSES=yes)
-#   make build-android   assemble the debug APK
+#   make bind-android    bind the Go app into android/app/libs/hello.aar (gomobile)
+#   make build-android   assemble the debug APK (uses hello.aar when present)
 #   make setup-ios       check Xcode and the iOS SDK (macOS only)
+#   make bind-ios        bind the Go app into ios/Hellomobile.xcframework (macOS only)
 #   make build-ios       build the Swift package for the iOS simulator (macOS only)
 
 ANDROID_HOME ?=
@@ -13,6 +15,10 @@ endif
 export ANDROID_HOME
 ANDROID_ACCEPT_LICENSES ?=
 GRADLE ?= gradle
+ANDROID_NDK_VERSION := 26.3.11579264
+ANDROID_NDK_HOME ?= $(ANDROID_HOME)/ndk/$(ANDROID_NDK_VERSION)
+export ANDROID_NDK_HOME
+TOOLS_BIN := $(CURDIR)/.bin
 
 CMDLINE_TOOLS_VERSION := 11076708
 UNAME := $(shell uname -s)
@@ -37,7 +43,7 @@ generate:
 
 .PHONY: test
 test: generate
-	cd ../.. && go test ./examples/mobile-hello-demo/...
+	go test ./...
 
 .PHONY: check-jdk
 check-jdk:
@@ -70,7 +76,7 @@ setup-android: check-jdk
 		rmdir "$$tmp"; \
 	fi
 	(yes || true) | "$(SDKMANAGER)" --licenses > /dev/null
-	"$(SDKMANAGER)" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+	"$(SDKMANAGER)" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;$(ANDROID_NDK_VERSION)"
 
 .PHONY: build-android
 build-android: check-jdk generate
@@ -79,6 +85,14 @@ build-android: check-jdk generate
 	@set -- $$($(GRADLE) --version 2>/dev/null | sed -n 's/^Gradle \([0-9]*\)\.\([0-9]*\).*/\1 \2/p'); \
 		{ [ "$${1:-0}" -eq 8 ] && [ "$${2:-0}" -ge 7 ]; } || { echo "gradle 8.7 or newer (below 9) is required (found $${1:-none}.$${2:-})"; exit 1; }
 	$(GRADLE) -p android --no-daemon :app:assembleDebug
+
+.PHONY: bind-android
+bind-android: check-jdk
+	@test -d "$(ANDROID_NDK_HOME)" || { echo "Android NDK not found in $(ANDROID_NDK_HOME); run: make setup-android ANDROID_ACCEPT_LICENSES=yes"; exit 1; }
+	GOBIN="$(TOOLS_BIN)" go install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+	PATH="$(TOOLS_BIN):$$PATH" gomobile init
+	mkdir -p android/app/libs
+	PATH="$(TOOLS_BIN):$$PATH" gomobile bind -target=android/arm64,android/amd64 -androidapi 26 -javapkg=br.example.hello -o android/app/libs/hello.aar ./hellomobile
 
 .PHONY: setup-ios
 setup-ios:
@@ -89,6 +103,12 @@ setup-ios:
 		[ "$$major" -ge 15 ] || { echo "Xcode 15 or newer is required (found $$major)"; exit 1; }
 	@xcodebuild -showsdks 2>/dev/null | grep -Eq 'iphonesimulator(1[7-9]|[2-9][0-9])' || { echo "no iOS 17+ simulator SDK; run: xcodebuild -downloadPlatform iOS"; exit 1; }
 	@echo "iOS toolchain ready"
+
+.PHONY: bind-ios
+bind-ios: setup-ios
+	GOBIN="$(TOOLS_BIN)" go install golang.org/x/mobile/cmd/gomobile golang.org/x/mobile/cmd/gobind
+	PATH="$(TOOLS_BIN):$$PATH" gomobile init
+	PATH="$(TOOLS_BIN):$$PATH" gomobile bind -target=ios -o ios/Hellomobile.xcframework ./hellomobile
 
 .PHONY: build-ios
 build-ios: generate setup-ios
