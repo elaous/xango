@@ -29,7 +29,7 @@ func Kotlin(n xango.Node, o Options) (Result, error) {
 	}
 	sb.WriteString(k.body.String())
 	sb.WriteString("}\n")
-	return Result{Source: sb.String(), Bindings: b.bindings, Warnings: b.warnings}, nil
+	return Result{Source: sb.String(), Bindings: b.bindings, Handlers: b.handlers, Kinds: b.kinds, Warnings: b.warnings}, nil
 }
 
 const ktImports = `import androidx.compose.foundation.background
