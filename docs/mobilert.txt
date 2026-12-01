@@ -1,0 +1,29 @@
+package mobilert // import "github.com/elaous/xango/mobilert"
+
+Package mobilert runs a xango component for a native shell. Go owns the state:
+Session renders the component to JSON, accepts events by id, runs the
+component's handler, renders again and returns the new tree.
+
+The API uses only strings, so it can be bound with gomobile. A native
+interpreter draws the JSON and sends user input back through Dispatch. Handlers
+MUST only change state: they run while the session is locked, so calling
+Dispatch from a handler deadlocks.
+
+TYPES
+
+type Session struct {
+	// Has unexported fields.
+}
+
+func New(render func() xango.Node, opts mobilegen.Options) (*Session, error)
+    New renders the component once. Options.Styles maps classes to native
+    styles.
+
+func (s *Session) Dispatch(id, event, value string) (string, error)
+    Dispatch delivers a native event, then returns the tree after re-rendering.
+    event is "click", "input" or "change"; value is the text for input and
+    "true" or "false" for a checkbox change.
+
+func (s *Session) Tree() string
+    Tree returns the current tree as {"rev":N,"root":{...}}.
+

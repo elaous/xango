@@ -299,3 +299,45 @@ func TestControlCharactersAndInvalidUTF8AreEscaped(t *testing.T) {
 		t.Errorf("Swift:\n%s", s.Source)
 	}
 }
+
+func TestJSONUsesTheSameMappingAndExposesHandlers(t *testing.T) {
+	called := 0
+	n := el("div", []xango.Attr{a("class", "card")},
+		el("h2", nil, xango.Text("Hi")),
+		el("input", []xango.Attr{a("id", "t"), a("value", "v"), xango.On("input", func(xango.Event) {})}),
+		el("input", []xango.Attr{a("id", "c"), a("type", "checkbox"), a("checked", "checked"), xango.On("change", func(xango.Event) {})}),
+		el("button", []xango.Attr{a("id", "go"), a("class", "cta"), xango.On("click", func(xango.Event) { called++ })}, xango.Text("Go")),
+	)
+	res, err := JSON(n, Options{Styles: opts.Styles})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`"kind":"column"`, `"style":{"padding":16,"radius":12,"background":"#F3F4F6"}`,
+		`{"kind":"text","text":"Hi","level":2}`,
+		`{"kind":"textfield","value":"v","id":"t","events":["input"]}`,
+		`{"kind":"checkbox","id":"c","events":["change"],"checked":true}`,
+		`"kind":"button","text":"Go","id":"go","events":["click"]`,
+	} {
+		if !strings.Contains(res.Source, want) {
+			t.Errorf("JSON lacks %s\n%s", want, res.Source)
+		}
+	}
+	h := res.Handlers[Binding{ID: "go", Event: "click"}]
+	if h == nil || len(res.Handlers) != 3 {
+		t.Fatalf("handlers = %v", res.Handlers)
+	}
+	h(xango.Event{})
+	if called != 1 {
+		t.Fatal("the exposed handler must be the element's own")
+	}
+}
+
+func TestJSONNeedsNoNameOrPackageButValidatesStyles(t *testing.T) {
+	if _, err := JSON(el("p", nil, xango.Text("x")), Options{}); err != nil {
+		t.Fatalf("name and package are not needed: %v", err)
+	}
+	if _, err := JSON(el("p", nil, xango.Text("x")), Options{Styles: map[string]Style{"c": {Color: "red"}}}); err == nil {
+		t.Fatal("bad color accepted")
+	}
+}

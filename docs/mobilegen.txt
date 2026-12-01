@@ -33,9 +33,15 @@ type Options struct {
 type Result struct {
 	Source   string
 	Bindings []Binding
+	// Handlers holds the event handler of each binding.
+	Handlers map[Binding]xango.EventHandler
 	// Warnings lists classes with no entry in Options.Styles.
 	Warnings []string
 }
+
+func JSON(n xango.Node, o Options) (Result, error)
+    JSON emits the tree as JSON for a native interpreter. Options.Name and
+    Options.Package are not used. Result.Source holds the JSON.
 
 func Kotlin(n xango.Node, o Options) (Result, error)
     Kotlin emits a Jetpack Compose function for the tree.
@@ -44,11 +50,11 @@ func Swift(n xango.Node, o Options) (Result, error)
     Swift emits a SwiftUI View for the tree.
 
 type Style struct {
-	Padding    int
-	Radius     int
-	FontSize   int
-	Bold       bool
-	Background string
-	Color      string
+	Padding    int    `json:"padding,omitempty"`
+	Radius     int    `json:"radius,omitempty"`
+	FontSize   int    `json:"fontSize,omitempty"`
+	Bold       bool   `json:"bold,omitempty"`
+	Background string `json:"background,omitempty"`
+	Color      string `json:"color,omitempty"`
 }
 

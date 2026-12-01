@@ -22,12 +22,12 @@ import (
 )
 
 type Style struct {
-	Padding    int
-	Radius     int
-	FontSize   int
-	Bold       bool
-	Background string
-	Color      string
+	Padding    int    `json:"padding,omitempty"`
+	Radius     int    `json:"radius,omitempty"`
+	FontSize   int    `json:"fontSize,omitempty"`
+	Bold       bool   `json:"bold,omitempty"`
+	Background string `json:"background,omitempty"`
+	Color      string `json:"color,omitempty"`
 }
 
 type Options struct {
@@ -47,6 +47,8 @@ type Binding struct {
 type Result struct {
 	Source   string
 	Bindings []Binding
+	// Handlers holds the event handler of each binding.
+	Handlers map[Binding]xango.EventHandler
 	// Warnings lists classes with no entry in Options.Styles.
 	Warnings []string
 }
@@ -98,6 +100,13 @@ var kotlinKeywords = map[string]bool{
 }
 
 func (o Options) validate(needPackage bool) error {
+	if err := o.validateName(needPackage); err != nil {
+		return err
+	}
+	return o.validateStyles()
+}
+
+func (o Options) validateName(needPackage bool) error {
 	if !namePattern.MatchString(o.Name) {
 		return fmt.Errorf("mobilegen: Name %q must match %s", o.Name, namePattern)
 	}
@@ -114,6 +123,10 @@ func (o Options) validate(needPackage bool) error {
 			}
 		}
 	}
+	return nil
+}
+
+func (o Options) validateStyles() error {
 	for class, s := range o.Styles {
 		for _, c := range []string{s.Background, s.Color} {
 			if c != "" && !colorPattern.MatchString(c) {
@@ -130,6 +143,7 @@ func (o Options) validate(needPackage bool) error {
 type builder struct {
 	opts     Options
 	bindings []Binding
+	handlers map[Binding]xango.EventHandler
 	warnings []string
 	seenWarn map[string]bool
 	ids      map[string]bool
@@ -137,7 +151,7 @@ type builder struct {
 }
 
 func build(n xango.Node, o Options) (*view, *builder, error) {
-	b := &builder{opts: o, seenWarn: map[string]bool{}, ids: map[string]bool{}}
+	b := &builder{opts: o, seenWarn: map[string]bool{}, ids: map[string]bool{}, handlers: map[Binding]xango.EventHandler{}}
 	nodes, err := b.walk(n, "root")
 	if err != nil {
 		return nil, nil, err
@@ -193,13 +207,17 @@ func attr(n xango.Node, name string) (string, bool) {
 	return "", false
 }
 
-func hasHandler(n xango.Node, event string) bool {
+func handlerOf(n xango.Node, event string) xango.EventHandler {
 	for _, a := range n.Attrs {
 		if a.Name == event && a.Handler != nil {
-			return true
+			return a.Handler
 		}
 	}
-	return false
+	return nil
+}
+
+func hasHandler(n xango.Node, event string) bool {
+	return handlerOf(n, event) != nil
 }
 
 func (b *builder) style(n xango.Node) Style {
@@ -353,7 +371,9 @@ func (b *builder) bind(n xango.Node, path string, v *view, events ...string) err
 	}
 	v.id = id
 	for _, e := range v.events {
-		b.bindings = append(b.bindings, Binding{ID: id, Event: e})
+		binding := Binding{ID: id, Event: e}
+		b.bindings = append(b.bindings, binding)
+		b.handlers[binding] = handlerOf(n, e)
 	}
 	return nil
 }
