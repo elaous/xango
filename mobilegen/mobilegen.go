@@ -49,6 +49,8 @@ type Result struct {
 	Bindings []Binding
 	// Handlers holds the event handler of each binding.
 	Handlers map[Binding]xango.EventHandler
+	// Kinds names the element behind each binding: "button", "textfield" or "checkbox".
+	Kinds map[Binding]string
 	// Warnings lists classes with no entry in Options.Styles.
 	Warnings []string
 }
@@ -144,6 +146,7 @@ type builder struct {
 	opts     Options
 	bindings []Binding
 	handlers map[Binding]xango.EventHandler
+	kinds    map[Binding]string
 	warnings []string
 	seenWarn map[string]bool
 	ids      map[string]bool
@@ -151,7 +154,7 @@ type builder struct {
 }
 
 func build(n xango.Node, o Options) (*view, *builder, error) {
-	b := &builder{opts: o, seenWarn: map[string]bool{}, ids: map[string]bool{}, handlers: map[Binding]xango.EventHandler{}}
+	b := &builder{opts: o, seenWarn: map[string]bool{}, ids: map[string]bool{}, handlers: map[Binding]xango.EventHandler{}, kinds: map[Binding]string{}}
 	nodes, err := b.walk(n, "root")
 	if err != nil {
 		return nil, nil, err
@@ -374,6 +377,7 @@ func (b *builder) bind(n xango.Node, path string, v *view, events ...string) err
 		binding := Binding{ID: id, Event: e}
 		b.bindings = append(b.bindings, binding)
 		b.handlers[binding] = handlerOf(n, e)
+		b.kinds[binding] = jsonKinds[v.kind]
 	}
 	return nil
 }

@@ -30,7 +30,7 @@ func Swift(n xango.Node, o Options) (Result, error) {
 	sb.WriteString("\n    var body: some View {\n")
 	sb.WriteString(w.body.String())
 	sb.WriteString("    }\n}\n")
-	return Result{Source: sb.String(), Bindings: b.bindings, Handlers: b.handlers, Warnings: b.warnings}, nil
+	return Result{Source: sb.String(), Bindings: b.bindings, Handlers: b.handlers, Kinds: b.kinds, Warnings: b.warnings}, nil
 }
 
 type swWriter struct {

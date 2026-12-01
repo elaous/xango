@@ -2,10 +2,19 @@
 // state: Session renders the component to JSON, accepts events by id, runs the
 // component's handler, renders again and returns the new tree.
 //
-// The API uses only strings, so it can be bound with gomobile. A native
-// interpreter draws the JSON and sends user input back through Dispatch.
-// Handlers MUST only change state: they run while the session is locked, so
-// calling Dispatch from a handler deadlocks.
+// A native interpreter draws the JSON (see mobilegen.JSON for the schema) and
+// sends user input back through Dispatch. Session.Tree, Dispatch, DispatchRev
+// and Refresh use only strings and ints and can be bound with gomobile; New
+// takes a Go function, so each app MUST wrap it in its own bindable
+// constructor. gomobile drops the returned tree when Dispatch returns an
+// error, so natives MUST call Tree after an error.
+//
+// Handlers and the render function run while the session is locked. They MUST
+// only change state and MUST NOT call Tree, Dispatch, DispatchRev or Refresh.
+// The session does not protect the component's own state: work that finishes
+// later (a timer, a network reply) MUST synchronise with the component and then
+// call Refresh. Ids MUST be stable between renders for the same element;
+// DispatchRev rejects events sent for an older tree.
 package mobilert
 
 import (
@@ -23,6 +32,7 @@ type Session struct {
 	render   func() xango.Node
 	opts     mobilegen.Options
 	handlers map[mobilegen.Binding]xango.EventHandler
+	kinds    map[mobilegen.Binding]string
 	rev      int
 	tree     string
 }
@@ -52,17 +62,44 @@ func (s *Session) Tree() string {
 }
 
 // Dispatch delivers a native event, then returns the tree after re-rendering.
-// event is "click", "input" or "change"; value is the text for input and
-// "true" or "false" for a checkbox change.
+// event is "click", "input" or "change". value is the text for a text field
+// and "true" or "false" for a checkbox; it is ignored for a button. On error
+// the previous tree stays current.
 func (s *Session) Dispatch(id, event, value string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.dispatch(id, event, value)
+}
 
-	handler, ok := s.handlers[mobilegen.Binding{ID: id, Event: event}]
+// DispatchRev is Dispatch for an event produced by the tree with revision rev;
+// it fails with a stale-tree error when a newer tree has been rendered since.
+func (s *Session) DispatchRev(rev int, id, event, value string) (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if rev != s.rev {
+		return s.tree, fmt.Errorf("mobilert: stale tree: event is for revision %d, current is %d", rev, s.rev)
+	}
+	return s.dispatch(id, event, value)
+}
+
+// Refresh renders again without an event, for example after async work or a
+// failed render.
+func (s *Session) Refresh() (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.refresh(); err != nil {
+		return s.tree, err
+	}
+	return s.tree, nil
+}
+
+func (s *Session) dispatch(id, event, value string) (string, error) {
+	binding := mobilegen.Binding{ID: id, Event: event}
+	handler, ok := s.handlers[binding]
 	if !ok {
 		return s.tree, fmt.Errorf("mobilert: no %q handler for id %q", event, id)
 	}
-	ev, err := newEvent(event, value)
+	ev, err := newEvent(s.kinds[binding], event, value)
 	if err != nil {
 		return s.tree, err
 	}
@@ -75,18 +112,18 @@ func (s *Session) Dispatch(id, event, value string) (string, error) {
 	return s.tree, nil
 }
 
-func newEvent(event, value string) (xango.Event, error) {
-	switch event {
-	case "click":
-		return xango.NewEvent("click", nil, false, nil, nil), nil
-	case "input", "change":
-		if event == "change" && (value == "true" || value == "false") {
-			checked, _ := strconv.ParseBool(value)
-			return xango.NewEvent("change", checked, checked, nil, nil), nil
+func newEvent(kind, event, value string) (xango.Event, error) {
+	switch kind {
+	case "checkbox":
+		checked, err := strconv.ParseBool(value)
+		if err != nil || (value != "true" && value != "false") {
+			return xango.Event{}, fmt.Errorf("mobilert: checkbox value must be \"true\" or \"false\", got %q", value)
 		}
+		return xango.NewEvent(event, checked, checked, nil, nil), nil
+	case "textfield":
 		return xango.NewEvent(event, value, false, nil, nil), nil
 	}
-	return xango.Event{}, fmt.Errorf("mobilert: unsupported event %q", event)
+	return xango.NewEvent(event, nil, false, nil, nil), nil
 }
 
 func callHandler(h xango.EventHandler, ev xango.Event) (err error) {
@@ -116,5 +153,6 @@ func (s *Session) refresh() (err error) {
 	s.rev++
 	s.tree = string(data)
 	s.handlers = res.Handlers
+	s.kinds = res.Kinds
 	return nil
 }

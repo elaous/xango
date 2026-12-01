@@ -1,6 +1,7 @@
 package mobilegen
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -339,5 +340,58 @@ func TestJSONNeedsNoNameOrPackageButValidatesStyles(t *testing.T) {
 	}
 	if _, err := JSON(el("p", nil, xango.Text("x")), Options{Styles: map[string]Style{"c": {Color: "red"}}}); err == nil {
 		t.Fatal("bad color accepted")
+	}
+}
+
+type jsonNode struct {
+	Kind     string      `json:"kind"`
+	Text     string      `json:"text"`
+	Value    *string     `json:"value"`
+	Checked  *bool       `json:"checked"`
+	ID       string      `json:"id"`
+	Children []*jsonNode `json:"children"`
+}
+
+func TestJSONSchemaKeepsEmptyValuesAndRoundTripsText(t *testing.T) {
+	n := el("div", nil,
+		el("input", []xango.Attr{a("id", "t"), xango.On("input", func(xango.Event) {})}),
+		el("input", []xango.Attr{a("id", "c"), a("type", "checkbox"), xango.On("change", func(xango.Event) {})}),
+		el("p", nil, xango.Text("<b>& \xff</b>")),
+	)
+	res, err := JSON(n, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var root jsonNode
+	if err := json.Unmarshal([]byte(res.Source), &root); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, res.Source)
+	}
+	field, box, text := root.Children[0], root.Children[1], root.Children[2]
+	if field.Value == nil || *field.Value != "" {
+		t.Errorf("an empty text field must still carry value: %s", res.Source)
+	}
+	if box.Checked == nil || *box.Checked {
+		t.Errorf("an unchecked checkbox must still carry checked=false: %s", res.Source)
+	}
+	if field.Checked != nil || box.Value != nil {
+		t.Errorf("value belongs to text fields and checked to checkboxes only: %s", res.Source)
+	}
+	if text.Text != "<b>& �</b>" {
+		t.Errorf("text = %q", text.Text)
+	}
+}
+
+func TestKeyBeatsIDInHandlersAndKinds(t *testing.T) {
+	btn := xango.El("button", []xango.Attr{a("id", "idv"), click()}, xango.Text("x")).WithKey("keyv")
+	res, err := JSON(btn, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := Binding{ID: "keyv", Event: "click"}
+	if res.Handlers[b] == nil || res.Kinds[b] != "button" || len(res.Handlers) != 1 {
+		t.Fatalf("handlers %v kinds %v", res.Handlers, res.Kinds)
+	}
+	if !strings.Contains(res.Source, `"id":"keyv"`) {
+		t.Fatalf("JSON must carry the Key:\n%s", res.Source)
 	}
 }

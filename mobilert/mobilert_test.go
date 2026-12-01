@@ -175,3 +175,113 @@ func TestConcurrentDispatchIsSafe(t *testing.T) {
 		t.Fatalf("count %d rev %d", c.count, tr.Rev)
 	}
 }
+
+func TestEventPayloadFollowsElementKindNotValue(t *testing.T) {
+	var got xango.Event
+	render := func() xango.Node {
+		return xango.El("div", nil,
+			xango.El("input", []xango.Attr{xango.A("id", "t"), xango.On("change", func(e xango.Event) { got = e })}),
+			xango.El("input", []xango.Attr{xango.A("id", "c"), xango.A("type", "checkbox"), xango.On("change", func(e xango.Event) { got = e })}),
+		)
+	}
+	s, _ := New(render, mobilegen.Options{})
+	if _, err := s.Dispatch("t", "change", "true"); err != nil {
+		t.Fatal(err)
+	}
+	if xango.EventValue[string](got) != "true" || got.Checked {
+		t.Fatalf("text field change with %q: value %v checked %v", "true", got.Value, got.Checked)
+	}
+	if _, err := s.Dispatch("c", "change", "true"); err != nil {
+		t.Fatal(err)
+	}
+	if !xango.EventValue[bool](got) || !got.Checked {
+		t.Fatalf("checkbox: value %v checked %v", got.Value, got.Checked)
+	}
+	for _, bad := range []string{"on", "1", "", "TRUE"} {
+		if _, err := s.Dispatch("c", "change", bad); err == nil || !strings.Contains(err.Error(), "checkbox value") {
+			t.Errorf("checkbox value %q: err = %v", bad, err)
+		}
+	}
+}
+
+func TestFailedRenderKeepsRevAndRecovers(t *testing.T) {
+	broken := false
+	count := 0
+	render := func() xango.Node {
+		if broken {
+			return xango.El("canvas", nil)
+		}
+		return xango.El("button", []xango.Attr{xango.A("id", "b"), xango.On("click", func(xango.Event) { count++; broken = count == 1 })}, xango.Text("x"))
+	}
+	s, _ := New(render, mobilegen.Options{})
+	before := parse(t, s.Tree()).Rev
+	if _, err := s.Dispatch("b", "click", ""); err == nil {
+		t.Fatal("render of an unsupported tag must fail")
+	}
+	if rev := parse(t, s.Tree()).Rev; rev != before {
+		t.Fatalf("rev changed on error: %d to %d", before, rev)
+	}
+	broken = false
+	out, err := s.Refresh()
+	if err != nil {
+		t.Fatalf("Refresh after fixing the state: %v", err)
+	}
+	if parse(t, out).Rev != before+1 {
+		t.Fatalf("rev after Refresh = %d, want %d", parse(t, out).Rev, before+1)
+	}
+	if _, err := s.Dispatch("b", "click", ""); err != nil || count != 2 {
+		t.Fatalf("dispatch after recovery: err=%v count=%d", err, count)
+	}
+}
+
+func TestDispatchRevRejectsStaleEvents(t *testing.T) {
+	c := &counter{}
+	s, _ := New(c.view, mobilegen.Options{})
+	if _, err := s.DispatchRev(1, "inc", "click", ""); err != nil {
+		t.Fatalf("current revision: %v", err)
+	}
+	_, err := s.DispatchRev(1, "inc", "click", "")
+	if err == nil || !strings.Contains(err.Error(), "stale tree") || c.count != 1 {
+		t.Fatalf("stale event: err=%v count=%d", err, c.count)
+	}
+	if _, err := s.DispatchRev(2, "inc", "click", ""); err != nil || c.count != 2 {
+		t.Fatalf("revision 2: err=%v count=%d", err, c.count)
+	}
+}
+
+func TestDuplicateIDIntroducedByRerenderIsAnError(t *testing.T) {
+	dup := false
+	render := func() xango.Node {
+		second := "b2"
+		if dup {
+			second = "b1"
+		}
+		return xango.El("div", nil,
+			xango.El("button", []xango.Attr{xango.A("id", "b1"), xango.On("click", func(xango.Event) { dup = true })}, xango.Text("a")),
+			xango.El("button", []xango.Attr{xango.A("id", second), xango.On("click", func(xango.Event) {})}, xango.Text("b")),
+		)
+	}
+	s, _ := New(render, mobilegen.Options{})
+	before := s.Tree()
+	if _, err := s.Dispatch("b1", "click", ""); err == nil || !strings.Contains(err.Error(), "duplicate id") {
+		t.Fatalf("err = %v", err)
+	}
+	if s.Tree() != before {
+		t.Fatal("tree must stay on the last good render")
+	}
+}
+
+func TestHandlersFollowTheLatestRender(t *testing.T) {
+	var calls []string
+	round := "first"
+	render := func() xango.Node {
+		label := round
+		return xango.El("button", []xango.Attr{xango.A("id", "b"), xango.On("click", func(xango.Event) { calls = append(calls, label); round = "second" })}, xango.Text(label))
+	}
+	s, _ := New(render, mobilegen.Options{})
+	_, _ = s.Dispatch("b", "click", "")
+	_, _ = s.Dispatch("b", "click", "")
+	if strings.Join(calls, ",") != "first,second" {
+		t.Fatalf("calls = %v", calls)
+	}
+}

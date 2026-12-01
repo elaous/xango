@@ -35,6 +35,8 @@ type Result struct {
 	Bindings []Binding
 	// Handlers holds the event handler of each binding.
 	Handlers map[Binding]xango.EventHandler
+	// Kinds names the element behind each binding: "button", "textfield" or "checkbox".
+	Kinds map[Binding]string
 	// Warnings lists classes with no entry in Options.Styles.
 	Warnings []string
 }
@@ -42,6 +44,13 @@ type Result struct {
 func JSON(n xango.Node, o Options) (Result, error)
     JSON emits the tree as JSON for a native interpreter. Options.Name and
     Options.Package are not used. Result.Source holds the JSON.
+
+    Every node has "kind": column, row, text, button, textfield or checkbox.
+    Containers carry "children". Text and button carry "text"; text may carry
+    "level" (1 to 6 for headings). A textfield always carries "value" and
+    a checkbox always carries "checked". Elements with handlers carry "id"
+    and "events". "style" is present only when a class resolved to a style,
+    with camelCase keys and zero values omitted.
 
 func Kotlin(n xango.Node, o Options) (Result, error)
     Kotlin emits a Jetpack Compose function for the tree.
