@@ -9,6 +9,8 @@ The first full `graphify` build produced 2195 nodes and 5572 edges, with these i
 - 11 self-loops
 - 160 communities, with cohesion between 0.05 and 0.10 in the largest ones
 
+These counts come from the pre-filter build log, so they MUST NOT be expected to reproduce from the committed `graph.json`.
+
 `graphify callers` and `graphify query` MAY silently miss relationships until this is fixed.
 
 ## Cause (unverified)
