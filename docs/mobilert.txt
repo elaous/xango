@@ -1,0 +1,47 @@
+package mobilert // import "github.com/elaous/xango/mobilert"
+
+Package mobilert runs a xango component for a native shell. Go owns the state:
+Session renders the component to JSON, accepts events by id, runs the
+component's handler, renders again and returns the new tree.
+
+A native interpreter draws the JSON (see mobilegen.JSON for the schema) and
+sends user input back through Dispatch. Session.Tree, Dispatch, DispatchRev
+and Refresh use only strings and ints and can be bound with gomobile; New
+takes a Go function, so each app MUST wrap it in its own bindable constructor.
+gomobile drops the returned tree when Dispatch returns an error, so natives MUST
+call Tree after an error.
+
+Handlers and the render function run while the session is locked. They MUST
+only change state and MUST NOT call Tree, Dispatch, DispatchRev or Refresh.
+The session does not protect the component's own state: work that finishes later
+(a timer, a network reply) MUST synchronise with the component and then call
+Refresh. Ids MUST be stable between renders for the same element; DispatchRev
+rejects events sent for an older tree.
+
+TYPES
+
+type Session struct {
+	// Has unexported fields.
+}
+
+func New(render func() xango.Node, opts mobilegen.Options) (*Session, error)
+    New renders the component once. Options.Styles maps classes to native
+    styles.
+
+func (s *Session) Dispatch(id, event, value string) (string, error)
+    Dispatch delivers a native event, then returns the tree after re-rendering.
+    event is "click", "input" or "change". value is the text for a text field
+    and "true" or "false" for a checkbox; it is ignored for a button. On error
+    the previous tree stays current.
+
+func (s *Session) DispatchRev(rev int, id, event, value string) (string, error)
+    DispatchRev is Dispatch for an event produced by the tree with revision rev;
+    it fails with a stale-tree error when a newer tree has been rendered since.
+
+func (s *Session) Refresh() (string, error)
+    Refresh renders again without an event, for example after async work or a
+    failed render.
+
+func (s *Session) Tree() string
+    Tree returns the current tree as {"rev":N,"root":{...}}.
+
