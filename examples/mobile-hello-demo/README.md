@@ -16,10 +16,12 @@ make build-android   # debug APK via Gradle (JDK 17+, Gradle 8.7 to 8.x)
 make setup-ios       # checks Xcode 15+ and the iOS 17+ simulator SDK (macOS only)
 make bind-ios        # gomobile bind -> ios/Hellomobile.xcframework (macOS only)
 make build-ios       # builds the Swift package for the iOS simulator (macOS only)
+make build-mobile    # build-android, then build-ios
 ```
 
 The same setup and build targets are available from the repository root as `make mobile-setup-android`,
-`mobile-build-android`, `mobile-setup-ios` and `mobile-build-ios`. None of them is part of `make check`.
+`mobile-build-android`, `mobile-setup-ios`, `mobile-build-ios` and `mobile-build`. None of them is part of `make check`.
+`build-mobile` stops at the first failure, so outside macOS it builds Android and then stops at the iOS check.
 
 `setup-android` MUST NOT accept Google's SDK licences for you: it stops until you set `ANDROID_ACCEPT_LICENSES=yes`. It
 downloads Google's command-line tools to `$ANDROID_HOME` (default `~/Android/Sdk`), verifies them against the SHA-1 in

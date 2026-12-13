@@ -120,3 +120,9 @@ bind-ios: setup-ios
 .PHONY: build-ios
 build-ios: generate setup-ios
 	cd ios && xcodebuild -scheme HelloUI -destination 'generic/platform=iOS Simulator' build
+
+# Android first, then iOS: iOS needs macOS, so elsewhere this builds Android and then stops at setup-ios.
+.PHONY: build-mobile
+build-mobile:
+	$(MAKE) build-android
+	$(MAKE) build-ios
