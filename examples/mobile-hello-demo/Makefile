@@ -7,6 +7,7 @@
 #   make setup-ios       check Xcode and the iOS SDK (macOS only)
 #   make bind-ios        bind the Go app into ios/Hellomobile.xcframework (macOS only)
 #   make build-ios       build the Swift package for the iOS simulator (macOS only)
+#   make build-mobile    build-android, then build-ios
 
 ANDROID_HOME ?=
 ifeq ($(strip $(ANDROID_HOME)),)
@@ -121,7 +122,6 @@ bind-ios: setup-ios
 build-ios: generate setup-ios
 	cd ios && xcodebuild -scheme HelloUI -destination 'generic/platform=iOS Simulator' build
 
-# Android first, then iOS: iOS needs macOS, so elsewhere this builds Android and then stops at setup-ios.
 .PHONY: build-mobile
 build-mobile:
 	$(MAKE) build-android
