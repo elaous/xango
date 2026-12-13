@@ -8,7 +8,7 @@ replace github.com/elaous/xango/gio => ../../gio
 
 require (
 	gioui.org v0.10.1
-	github.com/elaous/xango v0.1.0
+	github.com/elaous/xango v0.1.1
 	github.com/elaous/xango/gio v0.1.0
 )
 
