@@ -13,7 +13,7 @@ require (
 )
 
 require (
-	gioui.org/cmd v0.10.0 // indirect
+	gioui.org/cmd v0.10.3 // indirect
 	gioui.org/shader v1.0.8 // indirect
 	github.com/akavel/rsrc v0.10.1 // indirect
 	github.com/go-text/typesetting v0.3.4 // indirect
