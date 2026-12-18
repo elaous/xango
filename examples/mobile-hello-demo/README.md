@@ -48,7 +48,7 @@ Google's published manifest, then installs the platform, build tools and NDK. iO
 
       init() throws {
           var error: NSError?
-          guard let app = HellomobileNewApp(&error) else { throw error ?? NSError(domain: "xango", code: 0) }
+          guard let app = HellomobileNewAppWithBattery(DeviceBattery(), &error) else { throw error ?? NSError(domain: "xango", code: 0) }
           self.app = app
       }
 
@@ -57,12 +57,44 @@ Google's published manifest, then installs the platform, build tools and NDK. iO
       func dispatch(rev: Int, id: String, event: String, value: String) throws -> String {
           try app.dispatch(rev, id_: id, event: event, value: value)
       }
+
+      func refresh() throws -> String { try app.onBattery() }
   }
 
   // Keep the model alive across view updates:
   // @StateObject private var model = XangoModel(bridge: try! GoBridge())
   // ... XangoView(model: model)
   ```
+
+## Battery example
+
+`hellomobile.Battery` is a Go interface the native shell implements. `NewAppWithBattery` shows it as "Battery: 80%" and
+`App.OnBattery` renders again after a change. `NewApp()` still works and shows "Battery: unavailable". On iOS the
+protocol is `HellomobileBattery` (`gomobile bind` prefixes it with the package name):
+
+```swift
+import Hellomobile
+import UIKit
+
+final class DeviceBattery: NSObject, HellomobileBattery {
+    override init() {
+        super.init()
+        UIDevice.current.isBatteryMonitoringEnabled = true
+    }
+
+    func level() -> Int {
+        let level = UIDevice.current.batteryLevel
+        return level < 0 ? -1 : Int((level * 100).rounded())
+    }
+
+    func charging() -> Bool {
+        [.charging, .full].contains(UIDevice.current.batteryState)
+    }
+}
+```
+
+The `GoBridge` above already passes it in and implements `refresh()`. Call `model.refresh()` when `UIDevice.batteryLevelDidChangeNotification` or
+`UIDevice.batteryStateDidChangeNotification` fires. The simulator reports no level, so test on a device.
 
 ## Text fields
 

@@ -2,6 +2,8 @@
 package hellomobile
 
 import (
+	"sync"
+
 	"github.com/elaous/xango"
 	"github.com/elaous/xango/mobilegen"
 	"github.com/elaous/xango/mobilert"
@@ -16,12 +18,29 @@ var Styles = map[string]mobilegen.Style{
 type state struct {
 	name      string
 	greetings int
+
+	mu      sync.Mutex
+	battery string
+}
+
+func (s *state) setBattery(b Battery) {
+	text := describeBattery(b)
+	s.mu.Lock()
+	s.battery = text
+	s.mu.Unlock()
+}
+
+func (s *state) batteryText() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.battery
 }
 
 func (s *state) view() xango.Node {
 	return Hello(HelloProps{
 		Name:      s.name,
 		Greetings: s.greetings,
+		Battery:   s.batteryText(),
 		OnName:    func(e xango.Event) { s.name = xango.EventValue[string](e) },
 		OnGreet:   func(xango.Event) { s.greetings++ },
 	})
@@ -30,15 +49,22 @@ func (s *state) view() xango.Node {
 // App runs the demo component for a native shell.
 type App struct {
 	session *mobilert.Session
+	state   *state
+	battery Battery
 }
 
-func NewApp() (*App, error) {
+// NewApp starts the app with no battery source.
+func NewApp() (*App, error) { return NewAppWithBattery(nil) }
+
+// NewAppWithBattery starts the app showing the battery read from b.
+func NewAppWithBattery(b Battery) (*App, error) {
 	s := &state{name: "xango"}
+	s.setBattery(b)
 	session, err := mobilert.New(s.view, mobilegen.Options{Styles: Styles})
 	if err != nil {
 		return nil, err
 	}
-	return &App{session: session}, nil
+	return &App{session: session, state: s, battery: b}, nil
 }
 
 // Tree returns the current tree as JSON.
@@ -52,3 +78,9 @@ func (a *App) Dispatch(rev int, id, event, value string) (string, error) {
 
 // Refresh renders again without an event.
 func (a *App) Refresh() (string, error) { return a.session.Refresh() }
+
+// OnBattery re-reads the battery and renders again. Call it when the level or charging state changes.
+func (a *App) OnBattery() (string, error) {
+	a.state.setBattery(a.battery)
+	return a.session.Refresh()
+}

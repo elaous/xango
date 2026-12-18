@@ -63,3 +63,38 @@ func TestRefreshAdvancesRevision(t *testing.T) {
 		t.Fatalf("err=%v rev=%d, want %d", err, rev(t, out), before+1)
 	}
 }
+
+type fakeBattery struct {
+	level    int
+	charging bool
+}
+
+func (f *fakeBattery) Level() int     { return f.level }
+func (f *fakeBattery) Charging() bool { return f.charging }
+
+func TestBatteryIsShownAndUpdated(t *testing.T) {
+	fake := &fakeBattery{level: 80}
+	app, err := NewAppWithBattery(fake)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tr := app.Tree(); !strings.Contains(tr, `"text":"Battery: 80%"`) {
+		t.Fatalf("initial tree lacks battery\n%s", tr)
+	}
+	fake.level, fake.charging = 79, true
+	out, err := app.OnBattery()
+	if err != nil || !strings.Contains(out, `"text":"Battery: 79% (charging)"`) {
+		t.Fatalf("err=%v\n%s", err, out)
+	}
+}
+
+func TestBatteryUnknownAndMissing(t *testing.T) {
+	app, _ := NewApp()
+	if tr := app.Tree(); !strings.Contains(tr, `"text":"Battery: unavailable"`) {
+		t.Fatalf("no battery\n%s", tr)
+	}
+	app, _ = NewAppWithBattery(&fakeBattery{level: -1})
+	if tr := app.Tree(); !strings.Contains(tr, `"text":"Battery: unknown"`) {
+		t.Fatalf("unknown level\n%s", tr)
+	}
+}
