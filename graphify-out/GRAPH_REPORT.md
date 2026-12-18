@@ -1,17 +1,17 @@
 # Graph Report - xango  (2026-12-18)
 
 ## Corpus Check
-- 199 files · ~87,680 words
+- 200 files · ~87,830 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: (none) 27, .xg 18, .pro 1)
 
 ## Summary
-- 2217 nodes · 5659 edges · 152 communities (97 shown, 55 thin omitted)
+- 2247 nodes · 5688 edges · 156 communities (99 shown, 57 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 648 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8cbe1392`
+- Built from commit: `1ac9b539`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,6 +22,7 @@
 - DomNode
 - Context3D
 - Text
+- go_pkg_strings
 - embedded-highlight.tmLanguage.json
 - testing.T
 - transpile.go
@@ -54,16 +55,16 @@
 - html.Element
 - lib.js
 - .view
-- handler
-- wasm-browser-api-demo/main.xg.go
-- echo-ssr-demo
+- deploy
+- fileapi.go
+- ObjectStore
 - JSError
 - vscode-xango/package.json
 - attributes
 - Canvas2D
 - Response
 - FormElement
-- gin-ssr-demo/main_test.go
+- wasm-browser-api-demo/main.xg.go
 - pr.yml
 - page_metadata.go
 - New
@@ -86,24 +87,28 @@
 - wasm_exec.js and main.wasm bootstrap
 - with
 - Greeting
-- generateHCLMigration
+- FormData
 - beginCaptures
 - highlight-test.js
 - tag-in-comment-test.js
 - Plan: restore knowledge graph integrity
 - Page
 - security.yml
-- TestHost
-- Socket
+- KeyEvent
+- xango.Node tree (renderer-agnostic)
+- .Update
 - MainActivity.kt
 - endCaptures
 - on
 - DataTransfer
 - Style
+- targeted-tests.sh
+- WheelEvent
 - domrt/worker/worker.go
 - xango.tmLanguage.json
 - updates
 - steps
+- .RoundTrip
 - internal/transpile
 - xango.Node tree (renderer-agnostic)
 - storageArea
@@ -147,7 +152,7 @@
 7. `DomNode` - 41 edges
 8. `A()` - 39 edges
 9. `Window` - 34 edges
-10. `transpileExpr()` - 31 edges
+10. `On()` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Cause (unverified)` --references--> `Node`  [INFERRED]
@@ -156,10 +161,10 @@
   examples/mobile-hello-demo/README.md → node.go
 - `gio.Renderer` --semantically_similar_to--> `domrt (client-side DOM patching)`  [INFERRED] [semantically similar]
   gio/README.md → examples/gio-counter-demo/README.md
-- `gio.Renderer` --semantically_similar_to--> `xango.Render (server-side HTML renderer)`  [INFERRED] [semantically similar]
-  gio/README.md → examples/echo-ssr-demo/README.md
 - `shared Counter component` --implements--> `Node`  [EXTRACTED]
   examples/gio-counter-demo/README.md → node.go
+- `gio.Renderer` --references--> `Node`  [EXTRACTED]
+  gio/README.md → node.go
 
 ## Import Cycles
 - None detected.
@@ -174,11 +179,11 @@
 - **Transpile-time pipeline from .xg to Go** — readme_xg_syntax, readme_xgc, readme_internal_transpile, readme_resource_imports [EXTRACTED 0.95]
 - **domrt browser runtime packages** — docs_domrt, docs_domrt_html, docs_domrt_svg, docs_domrt_sw, docs_domrt_worker [INFERRED 0.85]
 
-## Communities (152 total, 55 thin omitted)
+## Communities (156 total, 57 thin omitted)
 
 ### Community 0 - "node.go"
-Cohesion: 0.10
-Nodes (19): AttrVal(), TestAttrVal(), remoteAddrIdentifier(), main(), TestPageAndSecurityMiddleware(), perClientRateLimit(), newRouter(), main() (+11 more)
+Cohesion: 0.09
+Nodes (24): AttrVal(), TestAttrVal(), main(), TestPageAndSecurityMiddleware(), newRouter(), remoteAddrIdentifier(), main(), TestPageAndSecurityMiddleware() (+16 more)
 
 ### Community 1 - "XangoModel"
 Cohesion: 0.06
@@ -190,15 +195,19 @@ Nodes (9): toAnySlice(), wrapAll(), CreateElement(), main(), render(), Document,
 
 ### Community 5 - "Text"
 Cohesion: 0.10
-Nodes (38): TestChild(), Style(), styleWanted(), TestDocumentRender(), TestDocumentRenderWithoutTitle(), TestStyleCannotEndItsOwnElement(), A(), B() (+30 more)
+Nodes (40): TestChild(), Style(), styleWanted(), TestDocumentRender(), TestDocumentRenderWithoutTitle(), TestStyleCannotEndItsOwnElement(), A(), B() (+32 more)
+
+### Community 6 - "go_pkg_strings"
+Cohesion: 0.17
+Nodes (14): hclColumn, hclSchema, hclTable, TestHCLMigrationQuotesOrdersAndValidates(), generateHCLMigration(), generateHCLModels(), goFieldType(), orderTables() (+6 more)
 
 ### Community 7 - "embedded-highlight.tmLanguage.json"
 Cohesion: 0.06
 Nodes (41): name, name, name, 1, 2, comment, 0, begin (+33 more)
 
 ### Community 8 - "testing.T"
-Cohesion: 0.14
-Nodes (39): TestConfigIsTheDecodedConfigJSON(), mustFormat(), TestApostropheInChildTextDoesNotSwallowFollowingTag(), TestBareAttr(), TestComponentAttrsAreNotValidatedAsHTML(), TestComponentWithChildren(), TestCustomElementWithHyphenIsAlwaysAllowed(), TestDataAndAriaAttrsAreAlwaysAllowed() (+31 more)
+Cohesion: 0.13
+Nodes (41): TestFallsBackToStrangerWithNoNameParam(), TestServesOverRealHTTP(), TestConfigIsTheDecodedConfigJSON(), mustFormat(), TestApostropheInChildTextDoesNotSwallowFollowingTag(), TestBareAttr(), TestComponentAttrsAreNotValidatedAsHTML(), TestComponentWithChildren() (+33 more)
 
 ### Community 9 - "transpile.go"
 Cohesion: 0.13
@@ -212,17 +221,13 @@ Nodes (39): Child(), PageProps, Page(), Page(), TestCounterRendersAndClicksThrou
 Cohesion: 0.07
 Nodes (35): domrt API doc, domrt.InstallStyles, domrt.Mount, domrt.Root (live mount point), domrt.Root.Update (patch), mobilegen.Binding, mobilegen.JSON (native interpreter schema), mobilegen.Kotlin (Jetpack Compose emitter) (+27 more)
 
-### Community 12 - "syscall/js.Value"
-Cohesion: 0.08
-Nodes (8): Database, ObjectStore, Transaction, Global(), awaitIDBRequest(), idbError(), OpenDatabase(), StopStream()
-
 ### Community 13 - "domrt.go"
 Cohesion: 0.17
 Nodes (28): anchorAfter(), applyAttr(), attachedAnchorAfter(), clearListener(), create(), createInner(), domEventToXangoEvent(), findSkip() (+20 more)
 
 ### Community 14 - "mobilegen_test.go"
 Cohesion: 0.15
-Nodes (31): generate(), main(), TestCommittedOutputMatchesGenerator(), tree(), jsonNode, Kotlin(), a(), click() (+23 more)
+Nodes (32): generate(), main(), TestCommittedOutputMatchesGenerator(), tree(), jsonNode, Kotlin(), a(), click() (+24 more)
 
 ### Community 15 - "captures"
 Cohesion: 0.07
@@ -233,11 +238,11 @@ Cohesion: 0.13
 Nodes (25): decl, rule, Tokens, Warning, applyDecl(), baseClassOf(), customProps(), declsOf() (+17 more)
 
 ### Community 17 - "gio.Renderer"
-Cohesion: 0.11
-Nodes (17): domrt (client-side DOM patching), gio-counter-demo README, shared Counter component, gio-counter-demo, gogio packaging targets, TestCounterRendersAndClicksThroughRealGio, wasm-counter, cssgen (CSS to ClassStyle generator) (+9 more)
+Cohesion: 0.07
+Nodes (30): domrt (client-side DOM patching), echo-ssr-demo README, Echo CORSWithConfig, Echo RateLimiterWithConfig, echo-ssr-demo, newRouter (echo), gin-ssr-demo README, gin-contrib/cors middleware (+22 more)
 
 ### Community 18 - "patch_test.go"
-Cohesion: 0.22
+Cohesion: 0.21
 Nodes (29): document(), Mount(), childNames(), children(), describeNode(), equalStrings(), expectHTML(), innerHTML() (+21 more)
 
 ### Community 19 - "resource_imports_test.go"
@@ -245,16 +250,16 @@ Cohesion: 0.21
 Nodes (31): TestBlankCSSImportRegistersTheStylesheet(), TestCSSImportErrors(), TestCSSImportFromARequiredModule(), TestNamedCSSImportBindsTheText(), setupModuleWithXango(), TestPageMetadataDoesNotWrapNestedClosureReturns(), TestPageMetadataErrorsWithoutASingleValueReturn(), TestPageMetadataFallsBackToDefaultTitleWhenOmitted() (+23 more)
 
 ### Community 20 - "Node"
-Cohesion: 0.18
-Nodes (18): accessibleNameOf(), axisOf(), changeHandler(), checkedOf(), classesOf(), clickHandler(), hasClass(), hasElementChild() (+10 more)
+Cohesion: 0.13
+Nodes (23): TestEscapesTheNameParam(), TestRenderFailureGoesThroughHTTPError(), handler(), ClassStyle, accessibleNameOf(), axisOf(), changeHandler(), checkedOf() (+15 more)
 
 ### Community 21 - "mediadevices.go"
-Cohesion: 0.17
-Nodes (12): MediaDeviceInfo, MediaStreamConstraints, ReadClipboardText(), WriteClipboardText(), EnumerateDevices(), GetUserMedia(), SetVideoSource(), NewIntersectionObserver() (+4 more)
+Cohesion: 0.12
+Nodes (17): MediaDeviceInfo, MediaStreamConstraints, Document(), ReadClipboardText(), WriteClipboardText(), EnumerateDevices(), GetUserMedia(), SetVideoSource() (+9 more)
 
 ### Community 22 - "Session"
 Cohesion: 0.08
-Nodes (20): NewApp(), NewAppWithBattery(), rev(), TestBatteryIsShownAndUpdated(), TestBatteryUnknownAndMissing(), TestNativeClientFlow(), TestRefreshAdvancesRevision(), TestStaleEventIsRejectedAndTreeStaysReadable() (+12 more)
+Nodes (21): NewApp(), NewAppWithBattery(), rev(), TestBatteryIsShownAndUpdated(), TestBatteryUnknownAndMissing(), TestNativeClientFlow(), TestRefreshAdvancesRevision(), TestStaleEventIsRejectedAndTreeStaysReadable() (+13 more)
 
 ### Community 23 - "experimental_test.go"
 Cohesion: 0.20
@@ -262,7 +267,7 @@ Nodes (26): generate(), main(), Loaders(), experimentalOpts(), installFakeSqlc()
 
 ### Community 26 - "syscall/js.Func"
 Cohesion: 0.11
-Nodes (6): newKeyEvent(), newMouseEvent(), newWheelEvent(), KeyEvent, MouseEvent, WheelEvent
+Nodes (6): Socket, Connect(), newDragEvent(), newMouseEvent(), DragEvent, MouseEvent
 
 ### Community 27 - "with"
 Cohesion: 0.07
@@ -285,20 +290,20 @@ Cohesion: 0.11
 Nodes (6): GoBridgeFactory, Bridge, Bridge, BridgeFactory, Bridges, SampleBridge
 
 ### Community 33 - "LoaderInput"
-Cohesion: 0.17
-Nodes (22): sqlcConfig, TestClaimAliasRefusesASecondSchemaUnderOneAlias(), LoadCapnProto(), claimAlias(), LoadHCL(), LoadProto(), findSqlcConfig(), LoadSQL() (+14 more)
+Cohesion: 0.20
+Nodes (20): sqlcConfig, TestClaimAliasRefusesASecondSchemaUnderOneAlias(), LoadCapnProto(), claimAlias(), LoadHCL(), LoadProto(), findSqlcConfig(), LoadSQL() (+12 more)
 
 ### Community 34 - ".Get"
 Cohesion: 0.06
 Nodes (5): AnchorElement, ButtonElement, ImageElement, InputElement, SelectElement
 
 ### Community 35 - "Renderer"
-Cohesion: 0.11
-Nodes (7): ClassStyle, paintBox(), Renderer, HelloProps, CounterProps, CounterProps, EventHandler
+Cohesion: 0.13
+Nodes (5): Renderer, HelloProps, CounterProps, CounterProps, EventHandler
 
 ### Community 36 - "view"
-Cohesion: 0.16
-Nodes (15): Binding, builder, JSON(), toJSONView(), jsonView, attr(), build(), dropBlankText() (+7 more)
+Cohesion: 0.18
+Nodes (12): builder, JSON(), toJSONView(), jsonView, attr(), build(), dropBlankText(), handlerOf() (+4 more)
 
 ### Community 37 - "html.Element"
 Cohesion: 0.12
@@ -312,17 +317,17 @@ Nodes (12): fs, path, fs, loadXango(), oniguruma, path, read(), SYNTAXES_DIR (+4
 Cohesion: 0.20
 Nodes (10): ktColor(), ktDispatches(), ktModifier(), ktString(), ktWriter, escapeLiteral(), swByte(), swColor() (+2 more)
 
-### Community 40 - "handler"
+### Community 40 - "deploy"
+Cohesion: 0.07
+Nodes (29): concurrency, cancel-in-progress, group, environment, name, permissions, runs-on, steps (+21 more)
+
+### Community 41 - "fileapi.go"
 Cohesion: 0.21
-Nodes (8): TestEscapesTheNameParam(), TestRenderFailureGoesThroughHTTPError(), handler(), main(), main(), Render(), validateElement(), renderWriter
+Nodes (8): File, awaitFileReader(), CreateObjectURL(), fileReaderError(), RevokeObjectURL(), WrapFile(), WrapFiles(), main()
 
-### Community 41 - "wasm-browser-api-demo/main.xg.go"
-Cohesion: 0.09
-Nodes (17): FetchTransport, File, StorageEstimate, Document(), awaitFileReader(), CreateObjectURL(), fileReaderError(), RevokeObjectURL() (+9 more)
-
-### Community 42 - "echo-ssr-demo"
-Cohesion: 0.20
-Nodes (13): echo-ssr-demo README, Echo CORSWithConfig, Echo RateLimiterWithConfig, echo-ssr-demo, newRouter (echo), gin-ssr-demo README, gin-contrib/cors middleware, gin-contrib/secure middleware (+5 more)
+### Community 42 - "ObjectStore"
+Cohesion: 0.18
+Nodes (6): Database, ObjectStore, Transaction, awaitIDBRequest(), idbError(), OpenDatabase()
 
 ### Community 43 - "JSError"
 Cohesion: 0.19
@@ -340,13 +345,13 @@ Nodes (14): description, label, options, render, value, body, attributes, id (+6
 Cohesion: 0.22
 Nodes (8): FetchOptions, Response, awaitFetch(), doFetch(), Fetch(), FetchOpts(), FetchTimeout(), main()
 
-### Community 49 - "gin-ssr-demo/main_test.go"
-Cohesion: 0.20
-Nodes (5): main(), TestPageAndSecurityMiddleware(), newRouter(), TestFallsBackToStrangerWithNoNameParam(), TestServesOverRealHTTP()
+### Community 49 - "wasm-browser-api-demo/main.xg.go"
+Cohesion: 0.19
+Nodes (3): StorageEstimate, EstimateStorage(), configData
 
 ### Community 50 - "pr.yml"
-Cohesion: 0.12
-Nodes (16): concurrency, cancel-in-progress, group, defaults, run, name, on, pull_request (+8 more)
+Cohesion: 0.15
+Nodes (12): concurrency, cancel-in-progress, group, defaults, run, name, on, pull_request (+4 more)
 
 ### Community 51 - "page_metadata.go"
 Cohesion: 0.19
@@ -357,11 +362,11 @@ Cohesion: 0.28
 Nodes (12): counter, New(), parse(), TestBadDispatchKeepsTreeAndReportsWhy(), TestConcurrentDispatchIsSafe(), TestDispatchRevRejectsStaleEvents(), TestDispatchRunsHandlerAndRerenders(), TestFailedRenderKeepsRevAndRecovers() (+4 more)
 
 ### Community 53 - "geolocation.go"
-Cohesion: 0.11
-Nodes (14): FormData, GeolocationError, Position, Window(), NewFormData(), NewFormDataFromForm(), CurrentPosition(), geolocationErrorFromJS() (+6 more)
+Cohesion: 0.22
+Nodes (11): GeolocationError, Position, Window(), CurrentPosition(), geolocationErrorFromJS(), nullableFloat(), positionFromJS(), WatchPosition() (+3 more)
 
 ### Community 54 - "browser/router.go"
-Cohesion: 0.26
+Cohesion: 0.29
 Nodes (5): Router, currentURL(), NewRouter(), main(), onClick()
 
 ### Community 55 - "browser package API dump"
@@ -385,8 +390,8 @@ Cohesion: 0.17
 Nodes (11): exclude-functions, formatters, enable, linters, default, enable, settings, run (+3 more)
 
 ### Community 60 - "Xango (JSX-style Go renderer)"
-Cohesion: 0.16
-Nodes (17): PR workflow rules (independent review, merge when clean), Contributor Covenant Code of Conduct 2.1, Enforcement guidelines (correction to permanent ban), Commercial licence, Contributing guide, Contributor licence terms, xango/gio README, Pull request template (+9 more)
+Cohesion: 0.20
+Nodes (14): Contributor Covenant Code of Conduct 2.1, Enforcement guidelines (correction to permanent ban), Commercial licence, Contributing guide, Contributor licence terms, xango/gio README, AGPL-3.0 licence with credit requirement, Components (props structs) (+6 more)
 
 ### Community 61 - "interpolation"
 Cohesion: 0.20
@@ -397,11 +402,11 @@ Cohesion: 0.22
 Nodes (11): if, name, permissions, runs-on, timeout-minutes, permissions, codeql, permissions (+3 more)
 
 ### Community 63 - "Project rules: comments, model selection, skills, PRs"
-Cohesion: 0.40
-Nodes (5): graphify skill trigger, Comment and commit policy, graphify usage rules, Model selection policy, Project rules: comments, model selection, skills, PRs
+Cohesion: 0.25
+Nodes (8): graphify skill trigger, Comment and commit policy, graphify usage rules, Model selection policy, PR workflow rules (independent review, merge when clean), Project rules: comments, model selection, skills, PRs, Pull request template, make check (local CI)
 
 ### Community 64 - "cookies.go"
-Cohesion: 0.31
+Cohesion: 0.27
 Nodes (3): cookieJar, CookieOptions, cookieTokenOK()
 
 ### Community 65 - "repository"
@@ -432,9 +437,9 @@ Nodes (10): with, build-mode, category, check-latest, go-version, languages, nam
 Cohesion: 0.17
 Nodes (12): TestGreetingEscapesTheName(), TestItemListEmptyRendersAnEmptyList(), TestItemListKeepsOrderAndEscapesText(), TestPageWithoutNameOrItems(), TestGreetingFallsBackForEmptyName(), TestPageRendersExpectedHTML(), Greeting(), ItemList() (+4 more)
 
-### Community 72 - "generateHCLMigration"
-Cohesion: 0.18
-Nodes (12): hclColumn, hclSchema, hclTable, TestHCLMigrationQuotesOrdersAndValidates(), generateHCLMigration(), generateHCLModels(), goFieldType(), orderTables() (+4 more)
+### Community 72 - "FormData"
+Cohesion: 0.20
+Nodes (3): FormData, NewFormData(), NewFormDataFromForm()
 
 ### Community 73 - "beginCaptures"
 Cohesion: 0.25
@@ -460,6 +465,14 @@ Nodes (4): TestPageRendersConfigTitleAndCSS(), Page(), TestPageUsesTheGivenConfi
 Cohesion: 0.22
 Nodes (8): concurrency, cancel-in-progress, group, defaults, run, jobs, name, shell
 
+### Community 80 - "xango.Node tree (renderer-agnostic)"
+Cohesion: 0.33
+Nodes (6): go.work workspace for gio development, gio renderer (separate module), mobilegen (Compose/SwiftUI emitter, prototype), mobilert (JSON session for native shell, prototype), xango.Node tree (renderer-agnostic), xango runtime package (Render, Document)
+
+### Community 81 - ".Update"
+Cohesion: 0.33
+Nodes (4): Counter(), main(), counter, CounterProps
+
 ### Community 83 - "endCaptures"
 Cohesion: 0.29
 Nodes (8): name, name, 1, 2, 4, endCaptures, endCaptures, endCaptures
@@ -468,9 +481,9 @@ Nodes (8): name, name, 1, 2, 4, endCaptures, endCaptures, endCaptures
 Cohesion: 0.25
 Nodes (8): on, pull_request, push, schedule, workflow_dispatch, branches, branches, cron
 
-### Community 85 - "DataTransfer"
-Cohesion: 0.17
-Nodes (3): newDragEvent(), DataTransfer, DragEvent
+### Community 87 - "targeted-tests.sh"
+Cohesion: 0.53
+Nodes (4): add_nested(), full_run(), module_dir_of(), targeted-tests.sh script
 
 ### Community 89 - "domrt/worker/worker.go"
 Cohesion: 0.43
@@ -493,8 +506,8 @@ Cohesion: 0.29
 Nodes (7): @title / @wasm / @styles annotations, CSS imports and style registry, internal/transpile, Resource imports (stable and experimental), internal/transpile/experimental loaders, .xg markup syntax, xgc compiler (cmd/xgc)
 
 ### Community 95 - "xango.Node tree (renderer-agnostic)"
-Cohesion: 0.15
-Nodes (13): go.work workspace for gio development, domrt browser renderer, domrt/browser, domrt/html, domrt/svg, domrt/sw service worker, domrt/worker, gio renderer (separate module) (+5 more)
+Cohesion: 0.29
+Nodes (7): domrt browser renderer, domrt/browser, domrt/html, domrt/svg, domrt/sw service worker, domrt/worker, Known limitations (v0)
 
 ### Community 98 - "sw.FetchEvent"
 Cohesion: 0.33
@@ -565,24 +578,24 @@ Cohesion: 0.67
 Nodes (3): GOARCH, GOOS, env
 
 ## Knowledge Gaps
-- **93 isolated node(s):** `github.com/elaous/xango/examples/echo-ssr-demo`, `github.com/elaous/xango/examples/gin-ssr-demo`, `github.com/elaous/xango/examples/mobile-hello-demo`, `PackageDescription`, `.body` (+88 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 619 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **55 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **93 isolated node(s):** `.body`, `github.com/elaous/xango/examples/echo-ssr-demo`, `github.com/elaous/xango/examples/gin-ssr-demo`, `github.com/elaous/xango/examples/mobile-hello-demo`, `PackageDescription` (+88 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 638 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **57 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Node` connect `Node` to `node.go`, `Text`, `El`, `domrt.go`, `mobilegen_test.go`, `gio.Renderer`, `patch_test.go`, `Session`, `view`, `handler`, `New`, `Greeting`, `Plan: restore knowledge graph integrity`, `Page`, `TestHost`, `.render`, `hellomobile/hello.xg component`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+- **Why does `Node` connect `Node` to `node.go`, `Text`, `El`, `domrt.go`, `mobilegen_test.go`, `gio.Renderer`, `patch_test.go`, `Session`, `view`, `New`, `Greeting`, `Plan: restore knowledge graph integrity`, `Page`, `.Update`, `.render`, `hellomobile/hello.xg component`?**
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Node` (e.g. with `Cause (unverified)` and `hellomobile/hello.xg component`) actually correct?**
   _`Node` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `github.com/elaous/xango/examples/echo-ssr-demo`, `github.com/elaous/xango/examples/gin-ssr-demo`, `github.com/elaous/xango/examples/mobile-hello-demo` to the rest of the system?**
+- **What connects `.body`, `github.com/elaous/xango/examples/echo-ssr-demo`, `github.com/elaous/xango/examples/gin-ssr-demo` to the rest of the system?**
   _93 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `node.go` be split into smaller, more focused modules?**
-  _Cohesion score 0.10159224645205954 - nodes in this community are weakly interconnected._
-- **Why does `gio.Renderer` connect `gio.Renderer` to `Node`, `echo-ssr-demo`, `Xango (JSX-style Go renderer)`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _Cohesion score 0.08885941644562334 - nodes in this community are weakly interconnected._
+- **Why does `gio.Renderer` connect `gio.Renderer` to `Node`, `Xango (JSX-style Go renderer)`?**
+  _High betweenness centrality (0.084) - this node is a cross-community bridge._
 - **Should `XangoModel` be split into smaller, more focused modules?**
   _Cohesion score 0.05563093622795115 - nodes in this community are weakly interconnected._
-- **Why does `Contributing guide` connect `Xango (JSX-style Go renderer)` to `pr.yml`, `xango.Node tree (renderer-agnostic)`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `Element` connect `Element` to `DomNode`, `syscall/js.Value`, `mediadevices.go`, `browser.go`, `syscall/js.Func`, `.Get`, `FormElement`, `FormData`, `KeyEvent`, `Style`, `WheelEvent`, `rectFromJS`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._

@@ -1313,28 +1313,40 @@
     "ast_hash": "0bc041ac1fe84a179ee88a9e52c26d20",
     "semantic_hash": "0bc041ac1fe84a179ee88a9e52c26d20"
   },
-  "docs/style.css": {
-    "mtime": 1797621993.2935753,
-    "seen": 1797621994.2977786,
-    "ast_hash": "1f50642863ec819b345c5421d5e4944a",
-    "semantic_hash": ""
-  },
   "examples/mobile-hello-demo/hellomobile/battery.go": {
     "mtime": 1797621524.140928,
     "seen": 1797621714.8299634,
     "ast_hash": "fdfbf37dc603365c96c3cbc96bdf2773",
     "semantic_hash": ""
   },
-  "docs/index.html": {
-    "mtime": 1797621993.293017,
-    "seen": 1797621994.2980046,
-    "ast_hash": "4d9ab416ec79fbde0d17f5d0df81c082",
-    "semantic_hash": ""
-  },
   "docs/plans/graph-integrity.md": {
     "mtime": 1797621524.1379583,
     "seen": 1797621714.8300583,
     "ast_hash": "c7a8115e389d035aed58b2cfd5a17d4f",
+    "semantic_hash": ""
+  },
+  ".github/workflows/pages.yml": {
+    "mtime": 1797622306.4402683,
+    "seen": 1797622310.3820248,
+    "ast_hash": "152efc4b88f5e0a65b16aef5154d6dde",
+    "semantic_hash": ""
+  },
+  "about/style.css": {
+    "mtime": 1797621993.2935753,
+    "seen": 1797622310.3820317,
+    "ast_hash": "1f50642863ec819b345c5421d5e4944a",
+    "semantic_hash": ""
+  },
+  "about/index.html": {
+    "mtime": 1797622306.4342508,
+    "seen": 1797622310.3822343,
+    "ast_hash": "268d58613e2cf8aae0d9192103b25702",
+    "semantic_hash": ""
+  },
+  "about/xango.svg": {
+    "mtime": 1797622306.4325025,
+    "seen": 1797622310.382266,
+    "ast_hash": "612afece78f5ef81a033cd86f3bc840b",
     "semantic_hash": ""
   },
   "editors/vscode-xango/test/package-lock.json": {
