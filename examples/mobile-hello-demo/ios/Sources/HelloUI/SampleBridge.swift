@@ -32,6 +32,7 @@ public final class SampleBridge: XangoBridge {
             "children": [
                 ["kind": "text", "text": "Hello, \(name)!", "level": 1],
                 ["kind": "text", "text": "Greeted \(greetings) times.", "style": ["color": "#6B7280", "fontSize": 14]],
+                ["kind": "text", "text": "Battery: unavailable", "style": ["color": "#6B7280", "fontSize": 14]],
                 ["kind": "textfield", "value": name, "id": "name", "events": ["input"]],
                 [
                     "kind": "button", "text": "Greet", "id": "greet", "events": ["click"],

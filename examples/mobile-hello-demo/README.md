@@ -48,7 +48,7 @@ Google's published manifest, then installs the platform, build tools and NDK. iO
 
       init() throws {
           var error: NSError?
-          guard let app = HellomobileNewApp(&error) else { throw error ?? NSError(domain: "xango", code: 0) }
+          guard let app = HellomobileNewAppWithBattery(DeviceBattery(), &error) else { throw error ?? NSError(domain: "xango", code: 0) }
           self.app = app
       }
 
@@ -57,12 +57,54 @@ Google's published manifest, then installs the platform, build tools and NDK. iO
       func dispatch(rev: Int, id: String, event: String, value: String) throws -> String {
           try app.dispatch(rev, id_: id, event: event, value: value)
       }
+
+      func refresh() throws -> String { try app.onBattery() }
   }
 
   // Keep the model alive across view updates:
   // @StateObject private var model = XangoModel(bridge: try! GoBridge())
   // ... XangoView(model: model)
   ```
+
+## Battery example
+
+`hellomobile.Battery` is a Go interface the native shell implements. `NewAppWithBattery` shows it as "Battery: 80%" and
+`App.OnBattery` renders again after a change. `NewApp()` still works and shows "Battery: unavailable". On iOS the
+protocol is `HellomobileBattery` (`gomobile bind` prefixes it with the package name):
+
+```swift
+import Hellomobile
+import UIKit
+
+final class DeviceBattery: NSObject, HellomobileBattery {
+    private let lock = NSLock()
+    private var cachedLevel = -1
+    private var cachedCharging = false
+
+    @MainActor override init() {
+        super.init()
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        update()
+    }
+
+    @MainActor func update() {
+        let device = UIDevice.current
+        lock.lock()
+        cachedLevel = device.batteryLevel < 0 ? -1 : Int((device.batteryLevel * 100).rounded())
+        cachedCharging = [.charging, .full].contains(device.batteryState)
+        lock.unlock()
+    }
+
+    func level() -> Int { lock.lock(); defer { lock.unlock() }; return cachedLevel }
+    func charging() -> Bool { lock.lock(); defer { lock.unlock() }; return cachedCharging }
+}
+```
+
+Go calls `level()` and `charging()` on a background queue and `UIDevice` is main-actor only, so the class caches the
+values. The `GoBridge` above passes it in and implements `refresh()`. When
+`UIDevice.batteryLevelDidChangeNotification` or `UIDevice.batteryStateDidChangeNotification` fires, call
+`battery.update()` on the main thread, then `model.refresh()`. The simulator reports no level, so test on a device.
+The Android shell does not implement `Battery` yet, so it shows "Battery: unavailable".
 
 ## Text fields
 
