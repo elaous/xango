@@ -45,7 +45,7 @@ public final class XangoModel: ObservableObject {
         send(id: id, event: "change", value: checked ? "true" : "false", edit: false)
     }
 
-    /// Asks Go to render again, for example after the battery changed. Safe to call from any thread.
+    /// Renders again; safe from any thread.
     public func refresh() {
         queue.async { [bridge] in
             let next = (try? bridge.refresh()).flatMap { try? XangoTree.parse($0) }

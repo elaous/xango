@@ -77,24 +77,34 @@ import Hellomobile
 import UIKit
 
 final class DeviceBattery: NSObject, HellomobileBattery {
-    override init() {
+    private let lock = NSLock()
+    private var cachedLevel = -1
+    private var cachedCharging = false
+
+    @MainActor override init() {
         super.init()
         UIDevice.current.isBatteryMonitoringEnabled = true
+        update()
     }
 
-    func level() -> Int {
-        let level = UIDevice.current.batteryLevel
-        return level < 0 ? -1 : Int((level * 100).rounded())
+    @MainActor func update() {
+        let device = UIDevice.current
+        lock.lock()
+        cachedLevel = device.batteryLevel < 0 ? -1 : Int((device.batteryLevel * 100).rounded())
+        cachedCharging = [.charging, .full].contains(device.batteryState)
+        lock.unlock()
     }
 
-    func charging() -> Bool {
-        [.charging, .full].contains(UIDevice.current.batteryState)
-    }
+    func level() -> Int { lock.lock(); defer { lock.unlock() }; return cachedLevel }
+    func charging() -> Bool { lock.lock(); defer { lock.unlock() }; return cachedCharging }
 }
 ```
 
-The `GoBridge` above already passes it in and implements `refresh()`. Call `model.refresh()` when `UIDevice.batteryLevelDidChangeNotification` or
-`UIDevice.batteryStateDidChangeNotification` fires. The simulator reports no level, so test on a device.
+Go calls `level()` and `charging()` on a background queue and `UIDevice` is main-actor only, so the class caches the
+values. The `GoBridge` above passes it in and implements `refresh()`. When
+`UIDevice.batteryLevelDidChangeNotification` or `UIDevice.batteryStateDidChangeNotification` fires, call
+`battery.update()` on the main thread, then `model.refresh()`. The simulator reports no level, so test on a device.
+The Android shell does not implement `Battery` yet, so it shows "Battery: unavailable".
 
 ## Text fields
 

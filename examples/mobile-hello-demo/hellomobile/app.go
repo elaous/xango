@@ -56,7 +56,7 @@ type App struct {
 // NewApp starts the app with no battery source.
 func NewApp() (*App, error) { return NewAppWithBattery(nil) }
 
-// NewAppWithBattery starts the app showing the battery read from b.
+// NewAppWithBattery starts the app with battery source b.
 func NewAppWithBattery(b Battery) (*App, error) {
 	s := &state{name: "xango"}
 	s.setBattery(b)
@@ -79,7 +79,7 @@ func (a *App) Dispatch(rev int, id, event, value string) (string, error) {
 // Refresh renders again without an event.
 func (a *App) Refresh() (string, error) { return a.session.Refresh() }
 
-// OnBattery re-reads the battery and renders again. Call it when the level or charging state changes.
+// OnBattery re-reads the battery and renders again.
 func (a *App) OnBattery() (string, error) {
 	a.state.setBattery(a.battery)
 	return a.session.Refresh()
