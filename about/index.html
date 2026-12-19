@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Xangô: JSX-style markup in plain Go</title>
+<meta name="description" content="Write HTML tags directly in Go source. Xangô compiles them to plain Go that renders on the server, in the browser via WASM, and in native Gio windows.">
+<link rel="icon" href="xango.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="xango.svg" alt="" width="28" height="28"> Xangô</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#start">Get started</a>
+      <a href="#packages">Packages</a>
+      <a href="https://github.com/elaous/xango">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap">
+  <div>
+    <p class="eyebrow">A JSX-style renderer for Go</p>
+    <h1>Markup in Go. Rendered anywhere.</h1>
+    <p class="lead">
+      Write <code>&lt;div&gt;</code> tags anywhere a Go expression is legal. Xangô compiles them
+      to plain Go, and the same component renders as HTML on the server, as real DOM in the
+      browser through WASM, and in a native Gio window. No template language, no interpreter,
+      no reflection.
+    </p>
+    <p class="actions">
+      <a class="button" href="#start">Get started</a>
+      <a class="button ghost" href="https://github.com/elaous/xango#readme">Read the docs</a>
+    </p>
+  </div>
+<pre class="code" tabindex="0" aria-label="Example component"><code><span class="k">func</span> Greeting(name <span class="t">string</span>) xango.Node {
+	<span class="k">if</span> name == <span class="s">""</span> {
+		<span class="k">return</span> <span class="m">&lt;p class="greeting"&gt;</span>Hello, stranger!<span class="m">&lt;/p&gt;</span>
+	}
+	<span class="k">return</span> <span class="m">&lt;p class="greeting"&gt;</span>Hello, {name}!<span class="m">&lt;/p&gt;</span>
+}</code></pre>
+</section>
+
+<section id="how" class="wrap">
+  <h2>How it works</h2>
+  <p class="intro">One step at build time, two at run time.</p>
+  <ol class="steps">
+    <li>
+      <h3>Transpile</h3>
+      <p><code>go tool xgc .</code> rewrites the tags in every <code>.xg</code> file into
+      <code>xango.El</code> and <code>xango.Text</code> calls, written to a gofmt-clean
+      <code>.xg.go</code> file next to it. You commit that file, so <code>go build</code> and
+      <code>go test</code> never need the compiler. Lowercase tag and attribute names are checked
+      against HTML here, so a typo such as <code>&lt;dvi&gt;</code> fails the build instead of
+      shipping broken markup.</p>
+    </li>
+    <li>
+      <h3>Run</h3>
+      <p>Your component is ordinary compiled Go. It returns a <code>xango.Node</code>: a plain
+      tree of elements, text, fragments and raw HTML that carries no opinion about how it is
+      shown.</p>
+    </li>
+    <li>
+      <h3>Render</h3>
+      <p>Each renderer walks the same tree and does something different with it: HTML, browser
+      DOM or a native window.</p>
+    </li>
+  </ol>
+
+  <div class="targets">
+    <div class="target">
+      <h3>Server</h3>
+      <p><code>xango.Render</code> writes escaped HTML for <code>net/http</code>, Gin, Echo or
+      Encore.</p>
+    </div>
+    <div class="target">
+      <h3>Browser</h3>
+      <p><code>domrt.Mount</code> builds real DOM under WASM, and <code>Update</code> diffs and
+      patches only what changed, keeping focus, scroll and input state where the tree's shape is unchanged.</p>
+    </div>
+    <div class="target">
+      <h3>Native</h3>
+      <p>The <code>gio</code> renderer lays the tree out in a Gio window on desktop and mobile.</p>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="wrap">
+  <h2>Get started</h2>
+  <p class="intro">Xangô needs Go 1.26 or later. Add the runtime and the compiler to your module:</p>
+<pre class="code" tabindex="0"><code>go get github.com/elaous/xango@v0.1.1
+go get -tool github.com/elaous/xango/cmd/xgc@v0.1.1</code></pre>
+  <p class="intro">Write a component in <code>hello.xg</code>, then transpile and run it:</p>
+<pre class="code" tabindex="0"><code>go tool xgc .
+go mod tidy
+go run .
+<span class="c"># &lt;p class="greeting"&gt;Hello, xango!&lt;/p&gt;</span></code></pre>
+  <p>Add <code>//go:generate go tool xgc .</code> to your package to run the compiler with
+  <code>go generate</code>. The repository's <code>examples/</code> folder has a server-side
+  demo, WASM counters and Gin, Echo and Gio demos, each with its own <code>Makefile</code>.</p>
+</section>
+
+<section id="packages" class="wrap">
+  <h2>Packages</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Import path</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>github.com/elaous/xango</code></td><td>The runtime: <code>Node</code>, <code>Render</code> and <code>Document</code>.</td></tr>
+      <tr><td><code>…/xango/cmd/xgc</code></td><td>The compiler command.</td></tr>
+      <tr><td><code>…/xango/domrt</code> and <code>domrt/...</code></td><td>The browser renderer (<code>GOOS=js GOARCH=wasm</code>), plus typed browser APIs in <code>domrt/browser</code>: fetch, storage, WebSocket, IndexedDB, files and more.</td></tr>
+      <tr><td><code>…/xango/gio</code></td><td>The Gio renderer, in its own Go module.</td></tr>
+      <tr><td><code>…/xango/mobilegen</code></td><td>Prototype: emits Jetpack Compose and SwiftUI source from a <code>Node</code> tree.</td></tr>
+      <tr><td><code>…/xango/mobilert</code></td><td>Prototype: renders a component to JSON for a native shell and routes its events back.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="status" class="wrap">
+  <h2>Status</h2>
+  <p>Xangô is at v0. Between minor versions the API, the <code>.xg</code> syntax and the
+  generated code may change, so pin an exact version and regenerate your <code>.xg.go</code>
+  files with the matching <code>xgc</code>. Syntax highlighting is available for VS Code; there
+  is no language server yet.</p>
+</section>
+
+<section id="name" class="wrap">
+  <h2>The name</h2>
+  <p>Xangô (shan-GOH) is the Yoruba orisha of thunder, lightning and justice, kept alive in
+  Brazil's Candomblé. Markup goes in and plain Go comes out in a flash, and every renderer gets
+  the same tree.</p>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>Free software under the <a href="https://github.com/elaous/xango/blob/main/LICENSE">GNU AGPL v3</a>,
+  with a <a href="https://github.com/elaous/xango/blob/main/COMMERCIAL.md">commercial licence</a> for uses it
+  does not fit. Source on <a href="https://github.com/elaous/xango">GitHub</a>.</p>
+</footer>
+
+</body>
+</html>
