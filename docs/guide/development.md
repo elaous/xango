@@ -3,8 +3,8 @@
 How to build and check this repository. [CONTRIBUTING.md](../../CONTRIBUTING.md) has the rules for sending a change and
 the licence terms for contributions.
 
-`make check` is the full local CI. Every target below MUST pass before a change is sent. The shorter
-`make generate docs lint fmt-check generate-check docs-check test` also regenerates first, so stale files are detected:
+`make check` is the full local CI. Every target `make check` runs MUST pass before a change is sent. It regenerates code
+and docs before the `generate-check` and `docs-check` steps, so stale generated files fail the check. The targets:
 
 | Target | What it does |
 | --- | --- |
@@ -16,7 +16,7 @@ the licence terms for contributions.
 | `make modules` | tidy, vet and test the nested modules (`gio`, `examples/*/go.mod`); the Gio ones are vetted as wasm |
 | `make lint` / `wasm-lint` / `lint-modules` | `golangci-lint` native, as wasm, and inside each nested module |
 | `make grammar-test-setup` / `grammar-test` | fetch the VS Code grammars once, then run the `editors/vscode-xango` suite |
-| `make vscode-package` | build the `.vsix` for the VS Code extension |
+| `make vscode-package` | build the `.vsix` for the VS Code extension; not part of `make check` |
 
 `make lint` needs `golangci-lint` v2.15.0 on `PATH`. [`scripts/targeted-tests.sh`](../../scripts/targeted-tests.sh) runs
 only what a change touches (see [CONTRIBUTING.md](../../CONTRIBUTING.md)). The native Gio tests need system libraries

@@ -23,16 +23,16 @@ language. Xangô was extracted from Gojiberry ([github.com/elaous/gojiberry](htt
 ## Status and compatibility
 
 Xangô is at **v0**. Between minor versions (`v0.1.x` to `v0.2.x`) the API, the `.xg` syntax and the generated code MAY
-change in ways that break callers. Pin an exact version, and regenerate every `.xg.go` file with the matching `xgc` when
-you bump it. Patch releases SHOULD stay compatible. See [Known limitations](docs/guide/limitations.md).
+change in ways that break callers. Callers SHOULD pin an exact version and MUST regenerate every `.xg.go` file with the
+matching `xgc` when they bump it. Patch releases SHOULD stay compatible. See [Known limitations](docs/guide/limitations.md).
 
 ## Install
 
 Requires Go 1.26+. Add the runtime and the compiler to your project:
 
 ```
-go get github.com/elaous/xango@v0.1.0
-go get -tool github.com/elaous/xango/cmd/xgc@v0.1.0
+go get github.com/elaous/xango@v0.1.1
+go get -tool github.com/elaous/xango/cmd/xgc@v0.1.1
 ```
 
 The second command records `tool github.com/elaous/xango/cmd/xgc` in your `go.mod`, so `go tool xgc` builds the
@@ -134,6 +134,6 @@ other people over a network, the AGPL asks you to offer them its source.
 The project asks for credit under section 7(b) of the AGPL ([NOTICE](NOTICE)). In every copy and modified version, whether
 distributed or run as a network service, the credit **"Made with the Xangô project, github.com/elaous/xango"** MUST be kept
 in the places where the work shows its own notices to the people who use it, and MUST NOT be presented as the work of someone
-else.
+else. The NOTICE file and the source files' copyright and licence notices MUST also be kept.
 
 A **commercial licence** is available for use the AGPL does not fit ([COMMERCIAL.md](COMMERCIAL.md)).

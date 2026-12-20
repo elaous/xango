@@ -19,7 +19,7 @@ flowchart LR
     A[".xg source<br/>&lt;Tag&gt; as Go expressions"] -- "go tool xgc<br/>(transpile time)" --> B[".xg.go source<br/>xango.El / xango.Text calls"]
     B -- "go build" --> C["your compiled program"]
     C -- "Component(props)" --> D(("xango.Node tree<br/>(renderer-agnostic)"))
-    D -- "xango.Render / RenderString" --> E["HTML string<br/>net/http, Gin, Echo, Encore, ..."]
+    D -- "xango.Render / RenderString" --> E["HTML string<br/>net/http, Gin, Echo, any io.Writer server"]
     D -- "domrt.Mount / Update<br/>GOOS=js GOARCH=wasm" --> F["real DOM<br/>diff/patch on every re-render"]
     D -- "gio.Renderer.Layout" --> G["native Gio window<br/>desktop/mobile"]
 ```

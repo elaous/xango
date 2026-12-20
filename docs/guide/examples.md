@@ -1,8 +1,9 @@
 # Examples
 
 Every directory under [`examples/`](../../examples/) has its own `Makefile` wrapping the commands shown here. `make run`
-works in each one; the server-side, Gio and mobile examples also have `make test`, and the WASM examples have
-`make generate`, `make wasm`, `make serve` and `make clean`. The commands below run from the repository root unless they
+and `make generate` work in each one. The server-side, Gio and mobile examples also have `make test`; the WASM examples
+also have `make wasm`, `make serve` and `make clean`; `gio-counter-demo` and `mobile-hello-demo` add their own build
+targets. The commands below run from the repository root unless they
 start with `cd`.
 
 [`examples/echo-ssr-demo`](../../examples/echo-ssr-demo/), [`gin-ssr-demo`](../../examples/gin-ssr-demo/),
