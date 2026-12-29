@@ -7,8 +7,8 @@ replace github.com/elaous/xango => ../..
 require (
 	github.com/elaous/xango v0.1.0
 	github.com/gin-contrib/cors v1.7.12
-	github.com/gin-contrib/secure v1.1.3
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-contrib/secure v1.1.9
+	github.com/gin-gonic/gin v1.13.0
 	golang.org/x/time v0.15.0
 )
 
