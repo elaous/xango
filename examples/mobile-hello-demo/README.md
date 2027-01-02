@@ -55,6 +55,11 @@ To start over, remove the volumes with `docker volume rm`; a new debug key means
 first. Docker runs as your user, so the build outputs belong to you. The image is `linux/amd64` because Google ships no
 Linux arm64 NDK, so it runs emulated, and slower, on arm64 machines.
 
+- The volumes belong to the user that first wrote to them. Remove them after switching users, for example after a first
+  run with `sudo`.
+- On SELinux hosts, add `DOCKER_RUN_FLAGS="--security-opt label=disable"`.
+- With rootless Docker, add `DOCKER_RUN_FLAGS="--user 0:0"`.
+
 ## How the live app is wired
 
 - **Android.** `Bridges.create()` loads `GoBridgeFactory` by reflection. The class lives in `android/app/src/go/java` and

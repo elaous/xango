@@ -81,7 +81,10 @@ setup-android: check-jdk
 	"$(SDKMANAGER)" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;$(ANDROID_NDK_VERSION)"
 
 .PHONY: build-android
-build-android: check-jdk generate
+build-android: check-jdk generate assemble-android
+
+.PHONY: assemble-android
+assemble-android: check-jdk
 	@test -d "$(ANDROID_HOME)/platforms/android-34" || { echo "Android SDK not found in $(ANDROID_HOME); run: make setup-android ANDROID_ACCEPT_LICENSES=yes"; exit 1; }
 	@command -v $(GRADLE) >/dev/null 2>&1 || { echo "gradle 8.7 or newer (below 9) is required; set GRADLE=path"; exit 1; }
 	@set -- $$($(GRADLE) --version 2>/dev/null | sed -n 's/^Gradle \([0-9]*\)\.\([0-9]*\).*/\1 \2/p'); \
@@ -132,7 +135,7 @@ DOCKER ?= docker
 DOCKER_IMAGE ?= xango-android-build
 DOCKER_RUN_FLAGS ?=
 DOCKER_PLATFORM := linux/amd64
-REPO_ROOT := $(abspath $(CURDIR)/../..)
+REPO_ROOT := $(shell cd ../.. && pwd)
 SDK_STAMP = $(ANDROID_HOME)/.setup-android-34-$(ANDROID_NDK_VERSION)
 
 .PHONY: docker-build-android
@@ -153,6 +156,7 @@ container-sdk:
 
 .PHONY: container-build-android
 container-build-android: container-sdk
+	$(MAKE) generate
 	$(MAKE) bind-android
-	$(MAKE) build-android
+	$(MAKE) assemble-android
 	@echo "APK: examples/mobile-hello-demo/android/app/build/outputs/apk/debug/app-debug.apk"

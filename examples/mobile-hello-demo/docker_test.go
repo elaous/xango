@@ -52,6 +52,23 @@ func TestDockerBuildMountsVolumes(t *testing.T) {
 	}
 }
 
+func TestContainerBuildOrder(t *testing.T) {
+	sdk := t.TempDir()
+	out, err := runMake(t, os.Getenv("PATH"), "-n", "container-build-android", "ANDROID_HOME="+sdk)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	generate := strings.Index(out, "go run ./cmd/xgc")
+	bind := strings.Index(out, "gomobile bind")
+	assemble := strings.Index(out, ":app:assembleDebug")
+	if generate < 0 || bind < generate || assemble < bind {
+		t.Fatalf("want generate, bind, assemble in:\n%s", out)
+	}
+	if strings.Contains(out[bind:], "go run ./cmd/xgc") {
+		t.Fatalf("generate ran after bind:\n%s", out)
+	}
+}
+
 func TestContainerSDK(t *testing.T) {
 	sdk, tools := t.TempDir(), t.TempDir()
 	log := filepath.Join(tools, "sdkmanager.log")
