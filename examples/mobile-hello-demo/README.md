@@ -28,6 +28,33 @@ downloads Google's command-line tools to `$ANDROID_HOME` (default `~/Android/Sdk
 Google's published manifest, then installs the platform, build tools and NDK. iOS tooling cannot be installed by make;
 `setup-ios` only checks it.
 
+## Build in Docker
+
+Only Docker and `make` are needed on your machine. From the repository root, the first run is:
+
+```
+make mobile-docker-build-android ANDROID_ACCEPT_LICENSES=yes
+```
+
+`ANDROID_ACCEPT_LICENSES=yes` accepts [Google's SDK licences](https://developer.android.com/studio/terms) on your behalf,
+so set it only if you agree to them. Later runs are `make mobile-docker-build-android`. The command binds the Go app and
+writes the debug APK to `examples/mobile-hello-demo/android/app/build/outputs/apk/debug/app-debug.apk`.
+
+The image ([`docker/Dockerfile`](docker/Dockerfile)) is the Docker Official Image `gradle:8.7-jdk17` plus Go copied from
+the Docker Official Image `golang:1.26-bookworm`. It holds no Android SDK: the first run downloads the SDK and NDK from
+Google into a volume.
+
+| Volume | Holds |
+| --- | --- |
+| `xango-android-sdk` | Android SDK and NDK |
+| `xango-android-gradle` | Gradle downloads and build cache |
+| `xango-android-go` | Go modules, build cache and gomobile |
+| `xango-android-home` | debug signing key, so a new APK installs over the old one |
+
+To start over, remove the volumes with `docker volume rm`; a new debug key means uninstalling the app from the phone
+first. Docker runs as your user, so the build outputs belong to you. The image is `linux/amd64` because Google ships no
+Linux arm64 NDK, so it runs emulated, and slower, on arm64 machines.
+
 ## How the live app is wired
 
 - **Android.** `Bridges.create()` loads `GoBridgeFactory` by reflection. The class lives in `android/app/src/go/java` and
