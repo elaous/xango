@@ -1,4 +1,4 @@
-FROM golang:1.26-bookworm AS go
+FROM golang:1.27-bookworm AS go
 
 FROM gradle:8.7-jdk17
 RUN apt-get update \
