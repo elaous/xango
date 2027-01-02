@@ -24,6 +24,12 @@ updates:
     directory: /editors/vscode-xango/test
     schedule:
       interval: weekly
+  - package-ecosystem: docker
+    directory: /examples/mobile-hello-demo/docker
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: gradle
   - package-ecosystem: github-actions
     directory: /
     schedule:

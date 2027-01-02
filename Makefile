@@ -73,7 +73,10 @@ modules:
 		esac); \
 	done
 
-.PHONY: mobile-setup-android mobile-build-android mobile-setup-ios mobile-build-ios mobile-build
+.PHONY: mobile-setup-android mobile-build-android mobile-docker-build-android mobile-setup-ios mobile-build-ios mobile-build
+mobile-docker-build-android:
+	$(MAKE) -C examples/mobile-hello-demo docker-build-android
+
 mobile-setup-android:
 	$(MAKE) -C examples/mobile-hello-demo setup-android
 

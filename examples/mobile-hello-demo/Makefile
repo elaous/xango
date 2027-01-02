@@ -8,6 +8,7 @@
 #   make bind-ios        bind the Go app into ios/Hellomobile.xcframework (macOS only)
 #   make build-ios       build the Swift package for the iOS simulator (macOS only)
 #   make build-mobile    build-android, then build-ios
+#   make docker-build-android  bind and build the APK inside Docker
 
 ANDROID_HOME ?=
 ifeq ($(strip $(ANDROID_HOME)),)
@@ -19,7 +20,7 @@ GRADLE ?= gradle
 ANDROID_NDK_VERSION := 26.3.11579264
 ANDROID_NDK_HOME ?= $(ANDROID_HOME)/ndk/$(ANDROID_NDK_VERSION)
 export ANDROID_NDK_HOME
-TOOLS_BIN := $(CURDIR)/.bin
+TOOLS_BIN ?= $(CURDIR)/.bin
 
 CMDLINE_TOOLS_VERSION := 11076708
 UNAME := $(shell uname -s)
@@ -80,7 +81,10 @@ setup-android: check-jdk
 	"$(SDKMANAGER)" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;$(ANDROID_NDK_VERSION)"
 
 .PHONY: build-android
-build-android: check-jdk generate
+build-android: check-jdk generate assemble-android
+
+.PHONY: assemble-android
+assemble-android: check-jdk
 	@test -d "$(ANDROID_HOME)/platforms/android-34" || { echo "Android SDK not found in $(ANDROID_HOME); run: make setup-android ANDROID_ACCEPT_LICENSES=yes"; exit 1; }
 	@command -v $(GRADLE) >/dev/null 2>&1 || { echo "gradle 8.7 or newer (below 9) is required; set GRADLE=path"; exit 1; }
 	@set -- $$($(GRADLE) --version 2>/dev/null | sed -n 's/^Gradle \([0-9]*\)\.\([0-9]*\).*/\1 \2/p'); \
@@ -126,3 +130,33 @@ build-ios: generate setup-ios
 build-mobile:
 	$(MAKE) build-android
 	$(MAKE) build-ios
+
+DOCKER ?= docker
+DOCKER_IMAGE ?= xango-android-build
+DOCKER_RUN_FLAGS ?=
+DOCKER_PLATFORM := linux/amd64
+REPO_ROOT := $(shell cd ../.. && pwd)
+SDK_STAMP = $(ANDROID_HOME)/.setup-android-34-$(ANDROID_NDK_VERSION)
+
+.PHONY: docker-build-android
+docker-build-android:
+	$(DOCKER) build --platform $(DOCKER_PLATFORM) -t $(DOCKER_IMAGE) docker
+	$(DOCKER) run --rm --init --platform $(DOCKER_PLATFORM) --user "$$(id -u):$$(id -g)" \
+		-e ANDROID_ACCEPT_LICENSES="$(ANDROID_ACCEPT_LICENSES)" \
+		-v "$(REPO_ROOT):/src" -w /src/examples/mobile-hello-demo \
+		-v xango-android-sdk:/opt/android-sdk \
+		-v xango-android-gradle:/cache/gradle \
+		-v xango-android-go:/cache/go \
+		-v xango-android-home:/cache/home \
+		$(DOCKER_RUN_FLAGS) $(DOCKER_IMAGE) make container-build-android
+
+.PHONY: container-sdk
+container-sdk:
+	@if [ ! -f "$(SDK_STAMP)" ]; then $(MAKE) setup-android && touch "$(SDK_STAMP)"; fi
+
+.PHONY: container-build-android
+container-build-android: container-sdk
+	$(MAKE) generate
+	$(MAKE) bind-android
+	$(MAKE) assemble-android
+	@echo "APK: examples/mobile-hello-demo/android/app/build/outputs/apk/debug/app-debug.apk"

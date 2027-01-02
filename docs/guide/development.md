@@ -25,3 +25,5 @@ them still passes. Set `GIO_NATIVE=1` to vet and test the Gio modules natively i
 
 The mobile targets (`make mobile-setup-android`, `mobile-build-android`, `mobile-setup-ios`, `mobile-build-ios`,
 `mobile-build`) are not part of `make check`; see [mobile-hello-demo](examples.md#mobile-hello-demo).
+`make mobile-docker-build-android` builds the APK inside Docker, with no local JDK, Gradle, Android SDK or Go; see
+[the demo's README](../../examples/mobile-hello-demo/README.md#build-in-docker).
